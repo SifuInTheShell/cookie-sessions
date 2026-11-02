@@ -36,7 +36,7 @@ function harness({ reduceMotion = false, now = 1_700_000_000_000, search = '' } 
   for (const [, id] of html.matchAll(/id="([^"]+)"/g)) {
     assert.ok(!elements.has(id), `Unique element ID: ${id}`);
     elements.set(id, {
-      id, hidden: false, disabled: false, value: '', textContent: '', innerHTML: '', children: [], listeners: {},
+      id, hidden: false, disabled: false, value: '', textContent: '', innerHTML: '', children: [], listeners: {}, dataset: {},
       style: { setProperty() {} },
       classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, contains(c) { return this.set.has(c); },
         toggle(c, force) { (force ?? !this.set.has(c)) ? this.set.add(c) : this.set.delete(c); } },
@@ -715,17 +715,39 @@ test('hosts can pause submissions and remove a community song', async () => {
   h.run('night=saved;render();');
   assert.equal(h.elements.get('toggleSubmissions').textContent, 'Open submissions');
   assert.match(h.elements.get('submissionsState').textContent, /paused/);
-  // Removing a community song marks it in trackStatus instead of touching the submission document.
+  // Removing a member's song deletes it like a withdrawal, so that member may send a different one.
   h.elements.get('queueList').listeners.click({ target: { closest: sel => sel === '[data-remove]' ? { dataset: { remove: 'sub_u1' } } : null } });
   await h.settle();
-  assert.equal(h.context.saved.trackStatus.sub_u1, 'removed');
-  assert.deepEqual(h.deletes, []);
-  h.run('night=saved;render();');
+  assert.equal('sub_u1' in h.context.saved.trackStatus, false, 'no lasting block on the member');
+  assert.ok(h.context.saved.removedSongs.sub_u1 > 0);
+  assert.deepEqual(h.deletes, ['submissions/test_u1', 'songDetails/test_u1']);
+  assert.ok(h.toasts().includes('Song removed. dave can send a different one.'));
+  // The snapshots echo the deletion; the member sees why and can submit again once submissions are open.
+  h.run(`night={...saved,submissionsOpen:true};submissions=[];details=[];render();`);
   assert.deepEqual(Array.from(h.run('queued().map(t=>t.id)')), ['a', 'b']);
   assert.doesNotMatch(h.elements.get('queueList').innerHTML, /Fan Song/);
   h.run(`authUser={uid:'u1'};hostVisible=false;render();`);
-  assert.match(h.elements.get('submitNote').textContent, /removed your submission/);
+  assert.equal(h.elements.get('submitNote').textContent, 'The host removed your earlier song. You can send a different one.');
+  assert.equal(h.elements.get('submitButton').disabled, false);
+  assert.equal(h.elements.get('submitTitle').disabled, false);
+});
+
+test('songs removed by an earlier version are released by the first host page', async () => {
+  const h = harness();
+  h.context.fan = FAN; h.context.fanSong = FAN_SONG;
+  // The old marker: the member is locked out for the evening.
+  h.run(`night={...night,trackStatus:{sub_u1:'removed'}};submissions=[fan];details=[fanSong];authUser={uid:'u1'};hostVisible=false;render();`);
   assert.equal(h.elements.get('submitButton').disabled, true);
+  // A host page opens: the marker goes, the old song is deleted, and the member's slot is free again.
+  h.run(`authUser={uid:HOST_UIDS[0]};hostVisible=true;render();`);
+  await h.settle();
+  assert.equal('sub_u1' in h.context.saved.trackStatus, false);
+  assert.ok(h.context.saved.removedSongs.sub_u1 > 0);
+  assert.deepEqual(h.deletes, ['submissions/test_u1', 'songDetails/test_u1']);
+  // It runs once per evening, not on every render.
+  h.run('render();render();');
+  await h.settle();
+  assert.equal(h.deletes.length, 2);
 });
 
 test('hosts can finish the evening early and start a fresh one', async () => {
@@ -876,7 +898,7 @@ test('hosts pre-listen to any song and keep shared notes that come back when it 
   assert.equal(h.elements.get('prelistenCard').hidden, false);
   assert.equal(h.elements.get('prelistenTitle').textContent, 'Fan Song');
   assert.equal(h.elements.get('prelistenMeta').textContent, 'dave · Synthwave');
-  assert.deepEqual(lookups, [['mozartLookup', 'https://mozartai.com/s/in63aYs1lNAR']]);
+  assert.deepEqual(lookups, [['songLookup', 'https://mozartai.com/s/in63aYs1lNAR']]);
   assert.equal(h.elements.get('prelistenAudio').src, 'https://mozart-assets.b-cdn.net/a.mp3?token=t');
   assert.equal(h.elements.get('prelistenAudio').hidden, false);
   assert.equal(h.elements.get('prelistenCover').hidden, false);
@@ -935,8 +957,11 @@ test('a playing MozartAI song shows its cover turning on the record', async () =
   h.run(`night={...night,currentId:'b',tracks:night.tracks.map(t=>t.id==='a'?{...t,status:'closed'}:t.id==='b'?{...t,status:'live',url:'https://suno.com/song/x'}:t)};render();`);
   assert.equal(art.classList.contains('has-cover'), false);
   assert.equal(img.hidden, true);
-  assert.equal(h.run(`MOZART_LINK.test('https://suno.com/song/x')`), false);
-  assert.equal(h.run(`MOZART_LINK.test('https://mozartai.com/song/f68cfac3-486a-46f0-91e7-dde37687593e?utm_source=share')`), true);
+  assert.equal(h.run(`SONG_LINK.test('https://mozartai.com/song/f68cfac3-486a-46f0-91e7-dde37687593e?utm_source=share')`), true);
+  assert.equal(h.run(`SONG_LINK.test('https://suno.com/song/b657d29a-5a39-4d01-9e4f-a427277c6db7')`), true, 'Suno songs get covers and lyrics too');
+  assert.equal(h.run(`SONG_LINK.test('https://suno.com/s/AbC123xyz')`), true);
+  assert.equal(h.run(`SONG_LINK.test('https://suno.com/@someone')`), false);
+  assert.equal(h.run(`SONG_LINK.test('https://youtube.com/watch?v=x')`), false);
 });
 
 test('the host area follows the evening: prepare, live show, wrap up', async () => {
@@ -1126,6 +1151,91 @@ test('the screen-share view hides private and control parts but keeps the host p
   main.context.window.open = (...args) => opened.push(args);
   main.elements.get('openStage').listeners.click();
   assert.deepEqual(opened, [['https://example.test/?view=stage', 'cookie-stage', 'popup,width=1280,height=760']]);
+});
+
+// Made-up placeholder lyrics for the checks below.
+const LYRICS = '[Verse 1]\nFirst placeholder line\nSecond <placeholder> line\n\n[Chorus]\nA placeholder chorus';
+
+test('lyrics from the song page show in pre-listening, with section markers', async () => {
+  const h = harness();
+  h.run('functions={};');
+  h.context.httpsCallable = () => async () => ({ data: { audio: 'https://mozart-assets.b-cdn.net/a.mp3?token=t', duration: 200, lyrics: LYRICS } });
+  h.run(`night={...night,tracks:night.tracks.map(t=>t.id==='a'?{...t,url:'https://mozartai.com/s/in63aYs1lNAR'}:t)};render();openPrelisten('a');`);
+  await h.settle();
+  const box = h.elements.get('prelistenLyrics');
+  assert.equal(box.hidden, false);
+  assert.match(box.innerHTML, /^<div class="lyrics-tag">Verse 1<\/div><p>First placeholder line<\/p><p>Second &lt;placeholder&gt; line<\/p><div class="lyrics-gap"><\/div><div class="lyrics-tag">Chorus<\/div>/, 'markers become labels, text is escaped');
+  // A song without lyrics shows no box.
+  h.context.httpsCallable = () => async () => ({ data: { audio: '', duration: 0, lyrics: '' } });
+  h.run(`songCache.clear();openPrelisten('b');`);
+  await h.settle();
+  assert.equal(box.hidden, true);
+});
+
+test('pre-listen lyrics start scrolling once the player learns the song length', () => {
+  const h = harness();
+  h.run(`renderLyrics($('prelistenLyrics'),'Placeholder');`);
+  const audio = h.elements.get('prelistenAudio');
+  // A player that loads nothing before play does not know the length when play fires.
+  Object.assign(audio, { paused: false, currentTime: 0, duration: NaN });
+  audio.listeners.play();
+  assert.equal(h.pendingFrames(), 0, 'nothing to scroll by yet');
+  Object.assign(audio, { currentTime: 1.5, duration: 217 });
+  audio.listeners.timeupdate();
+  assert.equal(h.pendingFrames(), 1, 'scrolling starts as soon as the length is known');
+  audio.listeners.timeupdate();
+  assert.equal(h.pendingFrames(), 1, 'and only once');
+});
+
+test('auto-scroll continues from where someone scrolled by hand', () => {
+  const h = harness();
+  // A stand-in lyrics box: 1000 px of text in a 200 px window.
+  h.context.box = { hidden: false, dataset: {}, scrollHeight: 1000, clientHeight: 200, scrollTop: 0 };
+  h.run('scrollLyricsTo(box,0.5);');
+  assert.equal(h.context.box.scrollTop, 400, 'halfway through the song, the middle of the text is centred');
+  // Someone scrolls up 150 px to where the singer really is; while they scroll, auto-scroll waits.
+  h.run(`box.dataset.hold=String(Date.now()+2000);box.dataset.manual='1';box.scrollTop=250;scrollLyricsTo(box,0.52);`);
+  assert.equal(h.context.box.scrollTop, 250, 'no jump while scrolling by hand');
+  // Afterwards it keeps their position and carries on at the song's pace from there.
+  h.advance(2500);
+  h.run('scrollLyricsTo(box,0.52);');
+  assert.equal(h.context.box.scrollTop, 250, 'continues from the hand-chosen spot');
+  h.run('scrollLyricsTo(box,0.6);');
+  assert.equal(h.context.box.scrollTop, 330, 'same pace, keeping the distance they chose (170 px above the plain 500)');
+  // A new song starts without the old adjustment.
+  h.run(`renderLyrics(box,'Placeholder');`);
+  h.run('scrollLyricsTo(box,0.6);');
+  assert.equal(h.context.box.scrollTop, 500);
+});
+
+test('live lyrics follow the host player: the position is shared so members scroll along', async () => {
+  const h = harness({ now: 1_700_000_000_000 });
+  h.run('functions={};');
+  h.context.httpsCallable = () => async () => ({ data: { audio: 'https://mozart-assets.b-cdn.net/a.mp3?token=t', duration: 200, lyrics: LYRICS } });
+  h.run(`night={...night,phase:'voting',currentId:'a',tracks:night.tracks.map(t=>t.id==='a'?{...t,status:'live',url:'https://mozartai.com/s/in63aYs1lNAR'}:t)};render();`);
+  await h.settle();
+  assert.equal(h.elements.get('liveLyrics').hidden, false);
+  assert.match(h.elements.get('liveLyrics').innerHTML, /First placeholder line/);
+  // The host presses play 30 seconds into the song: the position goes into the evening for everyone.
+  Object.assign(h.elements.get('liveAudio'), { paused: false, currentTime: 30, src: 'https://mozart-assets.b-cdn.net/a.mp3?token=t' });
+  h.elements.get('liveAudio').listeners.play();
+  await h.settle();
+  const shared = h.context.saved.playback;
+  assert.deepEqual({ ...shared }, { trackId: 'a', paused: false, position: 30, startedAt: h.clock - 30000 });
+  // A member's page (no player of its own) computes the same moment from the shared start.
+  h.run(`night=saved;authUser={uid:'viewer'};hostVisible=false;$('hostPlayer').hidden=true;`);
+  h.advance(15000);
+  assert.deepEqual({ ...h.run('livePosition()') }, { at: 45, moving: true });
+  assert.equal(h.run('lyricsMoving()'), true);
+  // Paused by the host: everyone holds at that spot; a different song ignores the old position.
+  h.run(`night={...night,playback:{trackId:'a',paused:true,position:50,startedAt:0}};`);
+  assert.deepEqual({ ...h.run('livePosition()') }, { at: 50, moving: false });
+  h.run(`night={...night,playback:{...night.playback,trackId:'b'}};`);
+  assert.equal(h.run('livePosition()'), null);
+  // Members cannot share a position.
+  h.context.saved = undefined;
+  h.run('sharePlayback();');
+  assert.equal(h.context.saved, undefined);
 });
 
 test('Firestore rules cover community submissions', () => {

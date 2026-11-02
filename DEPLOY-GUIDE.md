@@ -29,7 +29,7 @@ Commands are shown in grey boxes. Type each exactly as shown (or copy and paste 
 | File or folder | What it is |
 |---|---|
 | `public\` | The website itself: the page, the cookie wheel, the cookie picture, and the wheel renderer. |
-| `functions\` | Two small server functions: the Discord login (checks that someone is a member of your server), and the MozartAI lookup (fetches a song's cover and audio). |
+| `functions\` | Two small server functions: the Discord login (checks that someone is a member of your server), and the song lookup (fetches a MozartAI or Suno song's cover, audio and lyrics). |
 | `firebase.json` | Tells Firebase where the website and the function are. |
 | `firestore.rules` | The security rules for the database. They decide who may read and change what. |
 | `.firebaserc` | Tells the deployment tool to use the project **cookie-sessions**. |
@@ -185,9 +185,9 @@ Firebase Console → **Authentication** → **Sign-in method**. If **Anonymous**
 2. Click it. Discord asks once to **Authorize** Cookie Sessions (it may read your name and your membership of the server). Click **Authorize**. You come back to the site, logged in, with your server name at the top right.
 3. If you are a host, **Host controls** appears at the top right and the **Host control room** at the bottom of the page.
 4. **Start a fresh evening once** (important after this update): open **3 · Wrap up**, type a name under **Name of the next evening**, and press **Save tonight & start new evening**. Songs sent with the old version of the site do not work with the new privacy rules, and this clears them.
-5. In **1 · Prepare**, pick the **Wheel look** (for example the Halloween pumpkin) and add a test song with **Add a song yourself**, ideally with a MozartAI link. Press **▶ Listen** next to it: the song should play with its cover. Save a test note.
+5. In **1 · Prepare**, pick the **Wheel look** (for example the Halloween pumpkin) and add a test song with **Add a song yourself**, ideally with a MozartAI or Suno link. Press **▶ Listen** next to it: the song should play with its cover, and its lyrics (if it has any) scroll along. Save a test note.
 6. Log in on your phone with another Discord account from the server and submit a song. On your host page it appears in the list; on the phone, others only see the name.
-7. Open **2 · Live show** and press **Spin the wheel**. Both screens show the same spin. When a MozartAI song wins, its cover turns like a record. Vote on the phone, then **Close voting**.
+7. Open **2 · Live show** and press **Spin the wheel**. Both screens show the same spin. When a MozartAI or Suno song wins, its cover turns like a record. Vote on the phone, then **Close voting**.
 8. Optional: try a Discord account that is **not** on the server. It must be refused with "Cookie Sessions is for members of our Discord server".
 9. Before the real event, start another fresh evening (step 4) so the test songs and votes are gone.
 
@@ -244,7 +244,8 @@ If the two owner lists differ, that person sees the controls but their changes a
 | **Discord did not accept this login** | The Client Secret is wrong or was reset, or the Client ID in the files does not match. | Step 6 with the current secret, check Step 0d, then Step 7. |
 | **Cookie Sessions is for members of our Discord server** | That Discord account is not on the server, or `DISCORD_GUILD_ID` is wrong. | Join the server, or fix `functions\.env` and deploy again. |
 | **internal** or **Permission 'iam.serviceAccounts.signBlob' denied** after authorizing | Step 8 is missing. | Do Step 8, wait two minutes, try again. |
-| A MozartAI song shows no cover, or **▶ Listen** says MozartAI did not answer | MozartAI changed or is down; the lookup uses MozartAI's website data, which they can change without notice. | The link still works with **Open the song**. If it keeps failing, the lookup in `functions\mozart.js` needs updating. |
+| A MozartAI or Suno song shows no cover, or **▶ Listen** says the song site did not answer | The song is not published (Suno shows only published songs), or the site changed or is down; the lookup uses the sites' website data, which they can change without notice. | The link still works with **Open the song**. If it keeps failing for every song of one site, the lookup in `functions\mozart.js` or `functions\suno.js` needs updating. |
+| Deploy asks whether to delete **mozartLookup** | That older lookup was replaced by **songLookup**, which handles MozartAI and Suno. | Answer **y**. |
 | **Event sync failed: Missing or insufficient permissions** | The rules were not uploaded, or the database does not exist. | Firebase Console → **Firestore Database**: create it if needed (production mode, a `europe-…` location), then Step 7. |
 | A host does not see **Host controls** | They are neither an owner nor in the co-host list. | An owner adds them under **1 · Prepare → Co-hosts** (see "Adding or changing a host"). |
 | The wheel says "Selecting the next song…" forever | No host page was open when the countdown ended. | A host uses **Host controls → Confirm a winner manually**. |
@@ -259,14 +260,14 @@ The **Host control room** at the bottom of the page has three steps. The right s
 1. If last time's evening is still there, go to **3 · Wrap up**, type a name under **Name of the next evening**, and press **Save tonight & start new evening**.
 2. In **The evening**, pick the **Wheel look** (cookie, Halloween pumpkin, vinyl record, Christmas, donut, or pizza). Everyone sees it at once, and the next evening keeps it until you change it.
 3. Share **https://cookie-sessions.web.app** in Discord. Members log in and use **Submit your song**. Until the wheel picks a song, members only see *who* sent it.
-4. Under **Songs for tonight**, press **▶ Listen** next to a song. MozartAI songs play right there with their cover; for other links press **Open the song**. Type notes and press **Save note**. All hosts see the same notes (marked **NOTE** in the list), and they appear again under the song title while it plays, for hosts only.
+4. Under **Songs for tonight**, press **▶ Listen** next to a song. MozartAI and Suno songs play right there with their cover and, if the song has them, lyrics that scroll along; for other links press **Open the song**. Type notes and press **Save note**. All hosts see the same notes (marked **NOTE** in the list), and they appear again under the song title while it plays, for hosts only.
 5. **Download all songs** (next to the song count) saves every song with its link, comment, and the host notes as a spreadsheet, at any time. After the show, **3 · Wrap up** still has the results download with scores, and **Past evenings** keeps earlier ones.
 
 **Step 2 · Live show** (during the event)
 
 6. If you share your screen on Discord, press **📺 Open screen-share view** under **For the room** and share *that* window (in Discord: Share Screen → the "Cookie Sessions" window, with sound on). It shows the wheel, the song with its spinning cover, the live score and the chart, but never host notes, voter names or controls. Keep your normal host page open next to it for the buttons.
 7. Press **Spin the wheel** (or **Spin the cookie!** under the wheel). The wheel turns for everyone and lands on the same song. To play a particular song instead, open it with **▶ Listen** in step 1 and press **Play this song now, without a spin**.
-8. While a song is up, hosts see a player under its title (MozartAI songs): press play to play it into the Discord call. The live step shows the song length and who has voted so far. Press **Close voting**, then spin again.
+8. While a song is up, hosts see a player under its title (MozartAI and Suno songs): press play to play it into the Discord call. If the song has lyrics, everyone sees them under the title, scrolling along with *your* player, so use that player (not the song's own page) when you want the room's lyrics to follow. The live step shows the song length and who has voted so far. Press **Close voting**, then spin again.
 9. Mistakes are fixable: **Re-open voting** brings back the round you just closed; **Skip: put this song back in the jar** (for example when a link does not play) removes its votes and lets the wheel pick it again later.
 10. **Message to everyone** shows a line at the top of every screen, such as "10-minute break". Remove it when it is no longer true.
 11. If the wheel stopped but voting did not open, open **The wheel stopped but voting did not open?** and confirm the song it landed on.

@@ -47,6 +47,8 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
 .show-extras{margin-top:20px}.show-extras .host-hint{margin:10px 0 12px}
 .team-card{margin-top:20px}.team-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}.team-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#3b2920;border:1px solid #664434;border-radius:10px;padding:8px 12px;font-size:13px;color:#e9c49d}.team-row b{color:var(--cream)}
 .stage-view #userName,.stage-view #hostToggle,.stage-view #logoutButton,.stage-view .ticker,.stage-view #submitCard,.stage-view .how-card,.stage-view .community-card,.stage-view #hostPanel,.stage-view .footer,.stage-view #liveNote,.stage-view .vote-intro,.stage-view .score-block,.stage-view .vote-form,.stage-view #voteMessage,.stage-view .divider-line{display:none!important}.stage-view .intro{padding:22px 0 18px}.stage-view .song-title{font-size:clamp(30px,4vw,46px)}.stage-view .host-player .micro{display:none}
+.lyrics{max-width:520px;margin:18px auto 0;max-height:240px;overflow-y:auto;padding:22px 18px;border:1px solid #5e3f2f;border-radius:12px;background:#231711;text-align:center;font-family:var(--display);font-size:16px;line-height:1.6;color:var(--cream);scrollbar-width:thin;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.lyrics p{margin:0;color:var(--cream)}.lyrics-tag{font-family:var(--body);font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin:12px 0 4px}.lyrics-gap{height:10px}
+.prelisten-main .lyrics{margin:10px 0 0;max-width:none;max-height:200px;font-size:14px}.stage-view .lyrics{max-height:42vh;font-size:20px;max-width:640px}
 .leader-tie{display:block;font-size:8px;letter-spacing:1.3px;font-weight:900;color:var(--bright);margin-top:3px}
 </style>
 
@@ -92,7 +94,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
             <div id="recordArt" class="record-art" aria-hidden="true"><div class="record-circle"><img id="songCover" class="record-cover" alt="" hidden><div id="recordInner" class="record-inner">♫</div></div><span class="note note-one">♪</span><span class="note note-two">♫</span></div>
             <div class="song-title" id="songTitle">Your next track</div>
             <div class="song-creator" id="songCreator">by community member</div><span id="songGenre" class="genre-pill" hidden></span><blockquote id="songComment" class="song-comment" hidden></blockquote><div id="liveNote" class="live-note" hidden><div class="micro">HOST NOTES · ONLY HOSTS SEE THIS</div><p id="liveNoteText"></p></div>
-            <a id="songLink" class="song-link" target="_blank" rel="noopener noreferrer" hidden>↗ OPEN MUSIC TRACK</a><div id="hostPlayer" class="host-player" hidden><div class="micro">HOSTS ONLY · PLAY FOR THE ROOM</div><audio id="liveAudio" controls preload="metadata"></audio><span id="liveLength" class="note-meta"></span></div>
+            <a id="songLink" class="song-link" target="_blank" rel="noopener noreferrer" hidden>↗ OPEN MUSIC TRACK</a><div id="hostPlayer" class="host-player" hidden><div class="micro">HOSTS ONLY · PLAY FOR THE ROOM</div><audio id="liveAudio" controls preload="metadata"></audio><span id="liveLength" class="note-meta"></span></div><div id="liveLyrics" class="lyrics" aria-label="Lyrics" tabindex="0" hidden></div>
             <div class="divider-line"></div>
             <div class="vote-intro"><div><div class="micro">YOUR TASTE MATTERS</div><h3>How good was that track?</h3></div><div id="ratingMood" class="mood">VERY TASTY</div></div>
             <div class="score-block"><div class="score-row"><label for="ratingSlider">DRAG TO RATE</label><div class="slider-value"><strong id="ratingDisplay">7.5</strong><span>/ 10</span></div></div>
@@ -151,7 +153,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
           </section>
         </div>
         <section class="card queued-card"><div class="queued-top"><div><div class="micro">IN THE JAR</div><h3>Songs for tonight</h3></div><div class="queued-actions"><span id="queueCount" class="queue-count">0 TRACKS</span><button id="exportSongs" class="button button-outline button-small" type="button">↓ Download all songs</button></div></div><p class="host-hint queue-help">Press <b>▶ Listen</b> to hear a song before the show and write notes for the other hosts. <b>×</b> removes a song that has not been played yet. <b>Download all songs</b> saves the list with links and notes as a spreadsheet, any time before or during the show.</p><div id="queueList" class="queue-list"></div></section>
-        <section id="prelistenCard" class="card prelisten-card" hidden><div class="queued-top"><div><div class="micro">HOSTS ONLY · PRE-LISTEN</div><h3 id="prelistenTitle"></h3><div id="prelistenMeta" class="queue-entry-creator"></div></div><button id="prelistenClose" class="button button-ghost button-small" type="button">Close</button></div><div class="prelisten-body"><div id="prelistenCover" class="prelisten-cover" hidden><img id="prelistenCoverImg" alt="Song cover"></div><div class="prelisten-main"><blockquote id="prelistenComment" class="song-comment" hidden></blockquote><audio id="prelistenAudio" controls preload="none" hidden></audio><a id="prelistenLink" class="song-link" target="_blank" rel="noopener noreferrer">OPEN THE SONG ↗</a><p id="prelistenStatus" class="host-hint"></p><button id="playNowButton" class="button button-outline" type="button" hidden>⏭ Play this song now, without a spin</button><label class="field-label" for="noteText">HOST NOTES · SHARED WITH ALL HOSTS</label><textarea id="noteText" rows="4" maxlength="2000" placeholder="Vibe, standout moments, what to say when it plays…"></textarea><div class="note-row"><span id="noteMeta" class="note-meta"></span><button id="saveNote" class="button button-outline button-small" type="button">Save note</button></div></div></div></section>
+        <section id="prelistenCard" class="card prelisten-card" hidden><div class="queued-top"><div><div class="micro">HOSTS ONLY · PRE-LISTEN</div><h3 id="prelistenTitle"></h3><div id="prelistenMeta" class="queue-entry-creator"></div></div><button id="prelistenClose" class="button button-ghost button-small" type="button">Close</button></div><div class="prelisten-body"><div id="prelistenCover" class="prelisten-cover" hidden><img id="prelistenCoverImg" alt="Song cover"></div><div class="prelisten-main"><blockquote id="prelistenComment" class="song-comment" hidden></blockquote><audio id="prelistenAudio" controls preload="none" hidden></audio><div id="prelistenLyrics" class="lyrics" aria-label="Lyrics" tabindex="0" hidden></div><a id="prelistenLink" class="song-link" target="_blank" rel="noopener noreferrer">OPEN THE SONG ↗</a><p id="prelistenStatus" class="host-hint"></p><button id="playNowButton" class="button button-outline" type="button" hidden>⏭ Play this song now, without a spin</button><label class="field-label" for="noteText">HOST NOTES · SHARED WITH ALL HOSTS</label><textarea id="noteText" rows="4" maxlength="2000" placeholder="Vibe, standout moments, what to say when it plays…"></textarea><div class="note-row"><span id="noteMeta" class="note-meta"></span><button id="saveNote" class="button button-outline button-small" type="button">Save note</button></div></div></div></section>
         <section class="card host-card team-card"><div class="host-card-head"><span class="host-number">C</span><h3>Co-hosts</h3></div>
           <p class="host-hint">Co-hosts can do everything in this control room. The owners add or remove them here; it works at once, no site update needed.</p>
           <div id="teamList" class="team-list"></div>
@@ -236,7 +238,7 @@ const session = {
   drop(key) { try { sessionStorage.removeItem(key); } catch {} }
 };
 const configured = !DISCORD_CLIENT_ID.includes('REPLACE_') && HOST_UIDS.some(uid=>uid && !uid.includes('REPLACE_'));
-let hostTab = 'prepare', hostTabPhase = '', coHosts = {ids:[],names:{}}, unsubHosts = () => {}, hostsRef, hostRoleWas = null, liveDuration = 0, auth, db, functions, myName = '', loginPending = false, notesRef, notes = [], unsubNotes = () => {}, prelistenId = '', noteDirty = false, eventRef, votesRef, submissionsRef, detailsRef, authUser = null, night = null, votes = [], submissions = [], details = [], hostVisible = false;
+let releasedSession = '', lyricsFrame = 0, hostTab = 'prepare', hostTabPhase = '', coHosts = {ids:[],names:{}}, unsubHosts = () => {}, hostsRef, hostRoleWas = null, liveDuration = 0, auth, db, functions, myName = '', loginPending = false, notesRef, notes = [], unsubNotes = () => {}, prelistenId = '', noteDirty = false, eventRef, votesRef, submissionsRef, detailsRef, authUser = null, night = null, votes = [], submissions = [], details = [], hostVisible = false;
 let unsubNight = () => {}, unsubVotes = () => {}, unsubSubmissions = () => {}, unsubDetails = () => {};
 let votesSession = '', myScore = 7.5, dirtyVote = false, submitDirty = false, activeTrackId = '', priorVoteCount = -1;
 let cookieWheel, wheelAnimationFrame=0, wheelTimer=0, spinSeen={id:'',at:0}, finalizingSpinId='';
@@ -315,8 +317,30 @@ function enriched() {
   }
   return {tracks,board:sorted};
 }
+// A member's song removed by a host is deleted like a withdrawal, so the member may send another one;
+// removedSongs only lets their page say what happened.
+async function deleteSubmission(sessionId,userId) {
+  const id=`${sessionId}_${userId}`, batch=writeBatch(db);
+  batch.delete(doc(submissionsRef,id)); batch.delete(doc(detailsRef,id)); await batch.commit();
+}
+// Earlier versions marked removed songs in trackStatus, which locked the member out for the evening;
+// the first host page to see such a mark releases it.
+async function releaseRemoved() {
+  const ids=Object.entries(night.trackStatus||{}).filter(([,v])=>v==='removed').map(([k])=>k);
+  if(!ids.length)return;
+  const session=night.sessionId;
+  await mutate(s=>{
+    const trackStatus={...(s.trackStatus||{})};
+    for(const id of ids) if(trackStatus[id]==='removed') { delete trackStatus[id]; s.removedSongs={...(s.removedSongs||{}),[id]:Date.now()}; }
+    s.trackStatus=trackStatus;
+  });
+  await Promise.allSettled(ids.map(id=>deleteSubmission(session,id.replace(/^sub_/,''))));
+}
 function render() {
   if(!night) return;
+  if(isHost() && releasedSession!==night.sessionId && Object.values(night.trackStatus||{}).includes('removed')) {
+    releasedSession=night.sessionId; releaseRemoved().catch(e=>toast('Could not release removed songs: '+e.message,true));
+  }
   const rows=enriched(), finished=rows.tracks.filter(t=>t.status==='closed').length;
   const total=rows.tracks.length, now=rows.tracks.find(t=>t.id===night.currentId);
   const totalVotes=votes.filter(v=>v.sessionId===night.sessionId).length;
@@ -346,6 +370,7 @@ function render() {
   cookieWheel?.setTheme(night.wheelTheme);
   $('recordInner').textContent=WHEEL_THEMES[themeKey(night.wheelTheme)].emoji;
   syncCookieWheel();
+  placeLyrics(); startLyrics();
 }
 function leaderRow(t,i) {
   return `<div class="leader-item ${t.rank===1?'first':''} ${t.status==='live'?'current':''}">
@@ -726,6 +751,7 @@ function renderSubmit() {
     own && status==='closed'?`Your song “${song?.title||''}” has been played. See where it landed on the chart.`:
     own && status==='removed'?'The host removed your submission. Ask them in Discord if that seems wrong.':
     !open?'Submissions are paused by the host right now.':
+    !own && authUser && night.removedSongs?.[`sub_${authUser.uid}`]?'The host removed your earlier song. You can send a different one.':
     own?'Your song is in the jar. Others only see your name until the wheel picks it; you can edit or withdraw it until then.':
     'One song per person. Paste a shared link from MozartAI, Suno, or anywhere else. Only your name shows until the wheel picks it, so everyone hears it fresh.';
 }
@@ -761,8 +787,7 @@ async function withdrawSong() {
   const own=mySubmission(); if(!own || !authUser)return;
   if(!confirm(`Withdraw “${mySong()?.title||'your song'}” from tonight's jar?`))return;
   await guarded(async()=>{
-    const id=`${night.sessionId}_${authUser.uid}`, batch=writeBatch(db);
-    batch.delete(doc(submissionsRef,id)); batch.delete(doc(detailsRef,id)); await batch.commit(); submitDirty=false;
+    await deleteSubmission(night.sessionId,authUser.uid); submitDirty=false;
   },'Your song was withdrawn.');
 }
 async function refreshArchive() {
@@ -798,28 +823,30 @@ async function makeNewNight() {
   }
   await refreshArchive();
 }
-// MozartAI links: the mozartLookup function returns cover art and audio. Its links expire after a few
+// MozartAI and Suno links: the songLookup function returns cover art, audio, length and lyrics. Their links expire after a few
 // hours, so answers are kept for half an hour per page and never stored.
-const MOZART_LINK=/^https:\/\/(www\.)?mozartai\.com\/(s|song)\/[A-Za-z0-9-]{6,64}\/?(\?.*)?$/;
-const mozartCache=new Map();
-function mozartInfo(url) {
-  if(!functions || !MOZART_LINK.test(url||''))return Promise.resolve(null);
-  const hit=mozartCache.get(url);
+const SONG_LINK=/^https:\/\/((www\.)?mozartai\.com\/(s|song)\/[A-Za-z0-9-]{6,64}|((www|app)\.)?suno\.(com|ai)\/(s|song)\/[A-Za-z0-9-]{4,64})\/?(\?.*)?$/;
+const songCache=new Map();
+function songInfo(url) {
+  if(!functions || !SONG_LINK.test(url||''))return Promise.resolve(null);
+  const hit=songCache.get(url);
   if(hit && hit.until>Date.now())return hit.info;
-  const info=httpsCallable(functions,'mozartLookup')({url}).then(r=>r.data)
-    .catch(()=>{mozartCache.delete(url);return null;});
-  mozartCache.set(url,{info,until:Date.now()+30*60*1000});
+  const info=httpsCallable(functions,'songLookup')({url}).then(r=>r.data)
+    .catch(()=>{songCache.delete(url);return null;});
+  songCache.set(url,{info,until:Date.now()+30*60*1000});
   return info;
 }
-// While a song plays, its MozartAI cover turns on the record like a picture-disc LP.
+// While a song plays, its cover turns on the record like a picture-disc LP.
 // Hosts also get a player to play the song into the Discord call.
 function showLiveMedia(t) {
   const art=$('recordArt'), img=$('songCover'), audio=$('liveAudio');
   art.classList.remove('has-cover'); img.hidden=true; img.removeAttribute('src');
   audio.pause?.(); audio.removeAttribute('src'); $('hostPlayer').hidden=true; liveDuration=0;
-  mozartInfo(t.url).then(info=>{
+  renderLyrics($('liveLyrics'),'');
+  songInfo(t.url).then(info=>{
     if(!info || activeTrackId!==t.id)return;
     liveDuration=info.duration||0;
+    renderLyrics($('liveLyrics'),info.lyrics||''); placeLyrics(); startLyrics();
     if(isHost() && info.audio) {
       audio.src=info.audio; $('hostPlayer').hidden=false;
       $('liveLength').textContent=liveDuration?`Song length ${clock(liveDuration)}`:'';
@@ -828,6 +855,54 @@ function showLiveMedia(t) {
     img.onload=()=>{ if(activeTrackId===t.id){img.hidden=false;art.classList.add('has-cover');} };
     img.src=info.cover;
   });
+}
+// Lyrics as MozartAI and Suno store them: section markers and performance notes in [brackets].
+function renderLyrics(box,text) {
+  box.innerHTML=String(text||'').split(/\r?\n/).map(line=>{
+    const l=line.trim();
+    if(!l)return '<div class="lyrics-gap"></div>';
+    return /^\[.*\]$/.test(l)?`<div class="lyrics-tag">${esc(l.slice(1,-1))}</div>`:`<p>${esc(l)}</p>`;
+  }).join('');
+  box.hidden=!String(text||'').trim(); box.scrollTop=0;
+  delete box.dataset.hold; delete box.dataset.manual; delete box.dataset.offset;
+}
+// Where the live song is, in seconds: this page's own player, else the position a host shared.
+function livePosition() {
+  const a=$('liveAudio');
+  if(!$('hostPlayer').hidden && !a.paused && a.currentTime>0)return {at:a.currentTime,moving:true};
+  const p=night?.playback;
+  if(!p || night.phase!=='voting' || p.trackId!==night.currentId)return null;
+  return p.paused?{at:p.position,moving:false}:{at:(Date.now()-p.startedAt)/1000,moving:true};
+}
+// Auto-scroll keeps the part being sung in the middle of the box. While someone scrolls by hand it waits;
+// afterwards it keeps their position: the distance they moved stays as an offset and the pace carries on.
+function scrollLyricsTo(box,progress) {
+  if(box.hidden || Number(box.dataset.hold||0)>Date.now())return;
+  const target=Math.max(0,Math.min(1,progress)*box.scrollHeight-box.clientHeight/2);
+  if(box.dataset.manual){ box.dataset.offset=String(box.scrollTop-target); delete box.dataset.manual; }
+  box.scrollTop=target+Number(box.dataset.offset||0);
+}
+function placeLyrics() {
+  const pre=$('prelistenAudio'), live=livePosition();
+  if(pre.duration>0 && pre.currentTime>0)scrollLyricsTo($('prelistenLyrics'),pre.currentTime/pre.duration);
+  if(live && liveDuration>0)scrollLyricsTo($('liveLyrics'),live.at/liveDuration);
+}
+function lyricsMoving() {
+  const pre=$('prelistenAudio');
+  return (!$('prelistenLyrics').hidden && !pre.paused && pre.duration>0)
+    || (!$('liveLyrics').hidden && liveDuration>0 && !!livePosition()?.moving);
+}
+function startLyrics() {
+  if(lyricsFrame || !lyricsMoving())return;
+  const tick=()=>{ lyricsFrame=0; placeLyrics(); if(lyricsMoving())lyricsFrame=requestAnimationFrame(tick); };
+  lyricsFrame=requestAnimationFrame(tick);
+}
+// A host's play, pause and seek on the stage player are shared so every member's lyrics follow along.
+function sharePlayback() {
+  const a=$('liveAudio'), id=night?.currentId;
+  if(!isHost() || !id || night.phase!=='voting' || !a.src)return;
+  const playback={trackId:id,paused:a.paused,position:a.currentTime,startedAt:Date.now()-a.currentTime*1000};
+  mutate(s=>{ if(s.currentId===id)s.playback=playback; }).catch(e=>toast('Could not share the playback position: '+e.message,true));
 }
 // Host pre-listening: play or open any song ahead of time and keep notes all hosts share.
 function renderTeam() {
@@ -882,16 +957,17 @@ function renderPrelisten(fresh=false) {
   $('playNowButton').hidden=!(t.status==='queued' && ['ready','between'].includes(night.phase));
   if(!fresh)return;
   const audio=$('prelistenAudio');
-  audio.pause?.(); audio.hidden=true; audio.removeAttribute('src'); $('prelistenCover').hidden=true;
-  const mozart=MOZART_LINK.test(t.url||'');
-  $('prelistenStatus').textContent=mozart?'Fetching the song from MozartAI…':url?'Open the link to listen.':'This song has no link.';
-  if(!mozart)return;
-  mozartInfo(t.url).then(info=>{
+  audio.pause?.(); audio.hidden=true; audio.removeAttribute('src'); $('prelistenCover').hidden=true; renderLyrics($('prelistenLyrics'),'');
+  const known=SONG_LINK.test(t.url||'');
+  $('prelistenStatus').textContent=known?'Fetching the song…':url?'Open the link to listen.':'This song has no link.';
+  if(!known)return;
+  songInfo(t.url).then(info=>{
     if(prelistenId!==t.id)return;
-    if(!info){$('prelistenStatus').textContent='MozartAI did not answer. Open the link to listen.';return;}
+    if(!info){$('prelistenStatus').textContent='The song site did not answer. Open the link to listen.';return;}
     if(info.audio){audio.src=info.audio;audio.hidden=false;}
     if(info.cover){$('prelistenCoverImg').src=info.cover;$('prelistenCover').hidden=false;}
-    $('prelistenStatus').textContent=info.audio?'':'MozartAI has no audio for this song. Open the link to listen.';
+    renderLyrics($('prelistenLyrics'),info.lyrics||'');
+    $('prelistenStatus').textContent=info.audio?'':'No audio for this song here. Open the link to listen.';
   });
 }
 async function saveNote() {
@@ -967,6 +1043,17 @@ function attachListeners() {
   $('wheelTheme').innerHTML=Object.entries(WHEEL_THEMES).map(([key,t])=>`<option value="${key}">${t.emoji} ${esc(t.label)}</option>`).join('');
   $('wheelTheme').addEventListener('change',e=>guarded(()=>mutate(s=>{s.wheelTheme=themeKey(e.target.value);}),'Wheel look changed for everyone.'));
   $('prelistenClose').addEventListener('click',()=>{prelistenId='';renderPrelisten();});
+  // A player that loads nothing until play does not know the song's length at that moment:
+  // check again once it does and on every time update (starting twice does nothing).
+  const follow=()=>{placeLyrics();startLyrics();};
+  for(const ev of ['play','playing','seeked','loadedmetadata','durationchange','timeupdate']) {
+    $('prelistenAudio').addEventListener(ev,follow);
+    // The host's play and seek on the stage player are also shared with everyone.
+    $('liveAudio').addEventListener(ev,['play','seeked'].includes(ev)?()=>{sharePlayback();follow();}:follow);
+  }
+  $('liveAudio').addEventListener('pause',()=>{sharePlayback();follow();});
+  for(const id of ['liveLyrics','prelistenLyrics']) for(const ev of ['wheel','touchstart','pointerdown','keydown'])
+    $(id).addEventListener(ev,()=>{ $(id).dataset.hold=String(Date.now()+2000); $(id).dataset.manual='1'; },{passive:true});
   for(const id of ['hostTabPrepare','hostTabLive','hostTabWrap']) $(id).addEventListener('click',e=>showHostTab(e.currentTarget.dataset.tab));
   $('hostSpin').addEventListener('click',spin);
   $('putBackButton').addEventListener('click',()=>{
@@ -1032,10 +1119,14 @@ function attachListeners() {
     const button=e.target.closest('[data-remove]');if(!button)return;
     const track=allTracks().find(t=>t.id===button.dataset.remove);if(!track || track.status!=='queued')return;
     if(!confirm(`Remove “${track.title}”?`))return;
-    guarded(()=>mutate(s=>{
-      if(!queuedIn(s,track.id))throw Error('This song is no longer queued.');
-      if(track.community) markStatus(s,track.id,'removed'); else s.tracks=s.tracks.filter(t=>t.id!==track.id);
-    }),'Song removed.');
+    guarded(async()=>{
+      await mutate(s=>{
+        if(!queuedIn(s,track.id))throw Error('This song is no longer queued.');
+        if(track.community) s.removedSongs={...(s.removedSongs||{}),[track.id]:Date.now()};
+        else s.tracks=s.tracks.filter(t=>t.id!==track.id);
+      });
+      if(track.community) await deleteSubmission(night.sessionId,track.userId);
+    },track.community?`Song removed. ${track.creator||'The member'} can send a different one.`:'Song removed.');
   });
   $('spinButton').addEventListener('click',spin);
   $('closeButton').addEventListener('click',()=>{

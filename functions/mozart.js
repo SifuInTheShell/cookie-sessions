@@ -41,6 +41,8 @@ export async function mozartSong(url, fetchImpl = fetch) {
     artist: String(song.artist || song.userName || '').slice(0, 100),
     cover: asset(song.coverArt),
     audio: asset(song.audioUrl),
-    duration: Number(song.duration) || 0
+    duration: Number(song.duration) || 0,
+    // The songwriter's lyrics as MozartAI stores them, with [Verse]/[Chorus] markers; shown, never stored.
+    lyrics: typeof song.recordingLyrics?.text === 'string' ? song.recordingLyrics.text.slice(0, 8000) : ''
   };
 }
