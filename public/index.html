@@ -49,6 +49,10 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
 .stage-view #userName,.stage-view #hostToggle,.stage-view #logoutButton,.stage-view .ticker,.stage-view #submitCard,.stage-view .how-card,.stage-view .community-card,.stage-view #hostPanel,.stage-view .footer,.stage-view #liveNote,.stage-view .vote-intro,.stage-view .score-block,.stage-view .vote-form,.stage-view #voteMessage,.stage-view .divider-line{display:none!important}.stage-view .intro{padding:22px 0 18px}.stage-view .song-title{font-size:clamp(30px,4vw,46px)}.stage-view .host-player .micro{display:none}
 .lyrics{max-width:520px;margin:18px auto 0;max-height:240px;overflow-y:auto;padding:22px 18px;border:1px solid #5e3f2f;border-radius:12px;background:#231711;text-align:center;font-family:var(--display);font-size:16px;line-height:1.6;color:var(--cream);scrollbar-width:thin;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.lyrics p{margin:0;color:var(--cream)}.lyrics-tag{font-family:var(--body);font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin:12px 0 4px}.lyrics-gap{height:10px}
 .prelisten-main .lyrics{margin:10px 0 0;max-width:none;max-height:200px;font-size:14px}.stage-view .lyrics{max-height:42vh;font-size:20px;max-width:640px}
+.src-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 8px 2px 6px;border-radius:999px;border:1px solid transparent;font-family:var(--body);font-size:9px;font-weight:900;letter-spacing:1px;line-height:1.5;vertical-align:middle;white-space:nowrap;flex-shrink:0;text-shadow:0 1px 1px #0005;box-shadow:inset 0 1px 0 #ffffff2e,0 2px 9px #0006}.src-badge svg{width:11px;height:11px;fill:currentColor;flex-shrink:0}
+.src-suno{color:#fff5ea;background:linear-gradient(120deg,#e8673c,#c42f7d);border-color:#ffa47a70}.src-mozartai{color:#f3eeff;background:linear-gradient(120deg,#5546d8,#a052dc);border-color:#bba8ff70}
+.leader-song{display:flex;align-items:center;min-width:0}.leader-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.song-source:empty{display:none}.song-source{display:inline-block;margin-top:10px}.song-source .src-badge{margin-left:6px;font-size:10px;padding:3px 10px 3px 8px}.song-source .src-badge svg{width:13px;height:13px}.champion-name .src-badge{font-size:10px}
+.board-rule{font-size:11px;line-height:1.5;color:var(--muted);margin:14px 2px 0}
 .leader-tie{display:block;font-size:8px;letter-spacing:1.3px;font-weight:900;color:var(--bright);margin-top:3px}
 </style>
 
@@ -93,7 +97,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
             <div class="now-live"><span class="live-led"></span> NOW PLAYING <span class="now-live-line"></span><span id="liveRoundTag">ROUND 01</span></div>
             <div id="recordArt" class="record-art" aria-hidden="true"><div class="record-circle"><img id="songCover" class="record-cover" alt="" hidden><div id="recordInner" class="record-inner">♫</div></div><span class="note note-one">♪</span><span class="note note-two">♫</span></div>
             <div class="song-title" id="songTitle">Your next track</div>
-            <div class="song-creator" id="songCreator">by community member</div><span id="songGenre" class="genre-pill" hidden></span><blockquote id="songComment" class="song-comment" hidden></blockquote><div id="liveNote" class="live-note" hidden><div class="micro">HOST NOTES · ONLY HOSTS SEE THIS</div><p id="liveNoteText"></p></div>
+            <div class="song-creator" id="songCreator">by community member</div><span id="songGenre" class="genre-pill" hidden></span><span id="songSource" class="song-source"></span><blockquote id="songComment" class="song-comment" hidden></blockquote><div id="liveNote" class="live-note" hidden><div class="micro">HOST NOTES · ONLY HOSTS SEE THIS</div><p id="liveNoteText"></p></div>
             <a id="songLink" class="song-link" target="_blank" rel="noopener noreferrer" hidden>↗ OPEN MUSIC TRACK</a><div id="hostPlayer" class="host-player" hidden><div class="micro">HOSTS ONLY · PLAY FOR THE ROOM</div><audio id="liveAudio" controls preload="metadata"></audio><span id="liveLength" class="note-meta"></span></div><div id="liveLyrics" class="lyrics" aria-label="Lyrics" tabindex="0" hidden></div>
             <div class="divider-line"></div>
             <div class="vote-intro"><div><div class="micro">YOUR TASTE MATTERS</div><h3>How good was that track?</h3></div><div id="ratingMood" class="mood">VERY TASTY</div></div>
@@ -101,7 +105,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
               <input id="ratingSlider" type="range" min="0" max="10" step="0.5" value="7.5" aria-label="Song rating from 0 to 10 in half-point steps"><div class="scale"><span>0 · NOT MY JAM</span><span>5 · PRETTY GOOD</span><span>10 · MASTERPIECE</span></div></div>
             <div class="vote-form"><span id="voteAs" class="vote-as"></span><button id="submitVote" class="button button-primary" type="button">Drop my vote <span>↗</span></button></div>
             <div id="voteMessage" class="vote-message" aria-live="polite">One vote per Discord account per song. You can edit it until voting closes.</div>
-            <div class="live-stats"><div><span class="small-stat-label">VOTES IN THE OVEN</span><strong id="liveCount">0</strong></div><div><span class="small-stat-label">LIVE COOKIE SCORE</span><strong id="liveAverage">— <small>/10</small></strong></div><div class="oven-emoji" aria-hidden="true">♨</div></div>
+            <div class="live-stats"><div><span class="small-stat-label">VOTES IN THE OVEN</span><strong id="liveCount">0</strong></div><div><span class="small-stat-label">AVERAGE SO FAR</span><strong id="liveAverage">— <small>/10</small></strong></div><div class="oven-emoji" aria-hidden="true">♨</div></div>
           </div>
           <div id="endPanel" class="end-panel" hidden><div class="winner-ornament">✦ 🍪 ✦</div><div class="micro">THE RESULTS ARE IN</div><h2>That's a <em>wrap!</em></h2><p>Every cookie has crumbled. Your community has spoken.</p><div id="champion" class="champion"></div><div class="ending-note">The final rankings are on the scoreboard. Thanks for listening!</div></div>
         </section>
@@ -124,7 +128,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
         <section class="card leaderboard-card" aria-labelledby="boardHeading"><div class="board-header"><div><div class="micro">THE PEOPLE HAVE SPOKEN</div><h2 id="boardHeading">The Cookie <em>Chart.</em></h2></div><div class="trophy">🏆</div></div>
           <div class="leaderboard-note"><span class="status-dot"></span><span id="boardStatus">LIVE RANKINGS</span><span class="board-info">AVG / 10</span></div>
           <div id="leaderRows" class="leader-rows"><div class="empty-board">Your chart will start rising after the first votes. 🍪</div></div>
-          <div class="board-footer"><div>RANKED BY AVERAGE SCORE</div><div id="totalVotes">0 VOTES</div></div>
+          <p class="board-rule">Ranked by weighted score: every song starts with 3 neutral votes of 5.0, so a few votes count less than many.</p><div class="board-footer"><div>RANKED BY WEIGHTED SCORE</div><div id="totalVotes">0 VOTES</div></div>
         </section>
         <section class="card community-card"><div class="community-header"><span class="community-icon">✳</span><div><strong>Good music tastes better together.</strong><p>Invite the rest of the listening party.</p></div></div><button id="copyLink" class="button button-outline" type="button">Copy voting link <span>↗</span></button><div class="invite-note">Everyone visits the same site from their own phone or computer.</div></section>
       </aside>
@@ -293,6 +297,12 @@ const clock = seconds => { const t=Math.round(seconds); return `${Math.floor(t/6
 function current() { return allTracks().find(t=>t.id===night.currentId); }
 function ballotId(t) { return `${night.sessionId}_${t.id}_${authUser.uid}`; }
 function safeUrl(url) { try { const u=new URL(url); return ['https:','http:'].includes(u.protocol)?u.href:''; } catch{return '';} }
+// Fair ranking: every song starts with NEUTRAL_VOTES votes of NEUTRAL_SCORE, so a song with only a few
+// votes stays near the middle until more people agree, and many consistent votes outweigh a lucky few.
+const NEUTRAL_SCORE = 5, NEUTRAL_VOTES = 3;
+function weightedScore(average,votes) {
+  return votes ? (NEUTRAL_VOTES*NEUTRAL_SCORE+average*votes)/(NEUTRAL_VOTES+votes) : null;
+}
 function enriched() {
   const buckets=new Map();
   for(const v of votes) {
@@ -302,11 +312,12 @@ function enriched() {
   const tracks=allTracks().map(t=>{
     const scores=buckets.get(t.id)||[];
     const total=scores.reduce((a,b)=>a+b,0);
-    return {...t,votes:scores.length,average:scores.length?total/scores.length:null};
+    const average=scores.length?total/scores.length:null;
+    return {...t,votes:scores.length,average,weighted:weightedScore(average,scores.length)};
   });
   const sorted=tracks.filter(t=>t.votes>0 || t.status!=='queued')
-    .sort((a,b)=> (b.average??-1)-(a.average??-1) || b.votes-a.votes || a.title.localeCompare(b.title));
-  const key=t=>t.votes?Math.round(t.average*100):null;
+    .sort((a,b)=> (b.weighted??-1)-(a.weighted??-1) || b.votes-a.votes || a.title.localeCompare(b.title));
+  const key=t=>t.votes?Math.round(t.weighted*100):null;
   let rank=0;
   for(let i=0;i<sorted.length;i++) {
     const k=key(sorted[i]);
@@ -375,9 +386,9 @@ function render() {
 function leaderRow(t,i) {
   return `<div class="leader-item ${t.rank===1?'first':''} ${t.status==='live'?'current':''}">
     <div class="rank-pill">${t.votes?t.rank:'—'}</div>
-    <div class="leader-copy"><div class="leader-song">${esc(t.title)}</div><div class="leader-creator">${esc(t.creator||'Community submission')}${t.genre?` · ${esc(t.genre)}`:''}</div>
-       <div class="leader-mini"><span>${t.votes} ${t.votes===1?'vote':'votes'}</span><span class="mini-meter"><div style="width:${(t.average??0)*10}%"></div></span></div>
-    </div><div class="leader-score">${avgText(t.average)}<span>/10</span>${t.tied?'<span class="leader-tie">TIE</span>':''}${t.status==='live'?'<span class="leader-live">● LIVE</span>':''}</div></div>`;
+    <div class="leader-copy"><div class="leader-song"><span class="leader-title">${esc(t.title)}</span>${sourceBadge(t.url)}</div><div class="leader-creator">${esc(t.creator||'Community submission')}${t.genre?` · ${esc(t.genre)}`:''}</div>
+       <div class="leader-mini"><span>${t.votes} ${t.votes===1?'vote':'votes'}${t.votes?` · avg ${avgText(t.average)}`:''}</span><span class="mini-meter"><div style="width:${(t.weighted??0)*10}%"></div></span></div>
+    </div><div class="leader-score">${avgText(t.weighted)}<span>/10</span>${t.tied?'<span class="leader-tie">TIE</span>':''}${t.status==='live'?'<span class="leader-live">● LIVE</span>':''}</div></div>`;
 }
 function renderStandings(board,finished) {
   // Between songs the main stage shows the ranking so far; the sidebar chart stays live throughout.
@@ -401,6 +412,7 @@ function renderSong(t,closed,total) {
   const s=enriched().tracks.find(x=>x.id===t.id) || t;
   $('songTitle').textContent=t.title; $('songCreator').textContent=t.creator?`submitted by ${t.creator}`:'Community submission';
   $('songGenre').hidden=!t.genre; $('songGenre').textContent=t.genre||'';
+  $('songSource').innerHTML=sourceBadge(t.url);
   $('songComment').hidden=!t.comment; $('songComment').textContent=t.comment?`“${t.comment}”`:'';
   const note=isHost()?noteOf(t.id):null;
   $('liveNote').hidden=!note; $('liveNoteText').textContent=note?.text||'';
@@ -432,13 +444,13 @@ function renderWinner(board) {
   if(!champions.length) { $('champion').innerHTML='<div class="champion-name">No votes were submitted this evening.</div>'; return; }
   if(champions.length===1) {
     const winner=champions[0];
-    $('champion').innerHTML=`<div class="champion-icon">👑</div><div class="micro">TONIGHT'S TOP COOKIE</div><div class="champion-name">${esc(winner.title)}</div><div class="song-creator">${esc(winner.creator||'Community entry')}</div><div class="champion-score">${avgText(winner.average)} <small>/10 · ${winner.votes} votes</small></div>`;
+    $('champion').innerHTML=`<div class="champion-icon">👑</div><div class="micro">TONIGHT'S TOP COOKIE</div><div class="champion-name">${esc(winner.title)}${sourceBadge(winner.url)}</div><div class="song-creator">${esc(winner.creator||'Community entry')}</div><div class="champion-score">${avgText(winner.weighted)} <small>/10 · avg ${avgText(winner.average)} · ${winner.votes} ${winner.votes===1?'vote':'votes'}</small></div>`;
     return;
   }
-  // Equal averages share the crown; nobody is quietly demoted by a tie-break nobody agreed to.
+  // Equal weighted scores share the crown; nobody is quietly demoted by a tie-break nobody agreed to.
   $('champion').innerHTML=`<div class="champion-icon">👑</div><div class="micro">IT’S A TIE · ${champions.length} TOP COOKIES</div>`
-    +champions.map(w=>`<div class="champion-name">${esc(w.title)}</div><div class="song-creator">${esc(w.creator||'Community entry')} · ${w.votes} ${w.votes===1?'vote':'votes'}</div>`).join('')
-    +`<div class="champion-score">${avgText(champions[0].average)} <small>/10 each</small></div>`;
+    +champions.map(w=>`<div class="champion-name">${esc(w.title)}${sourceBadge(w.url)}</div><div class="song-creator">${esc(w.creator||'Community entry')} · avg ${avgText(w.average)} · ${w.votes} ${w.votes===1?'vote':'votes'}</div>`).join('')
+    +`<div class="champion-score">${avgText(champions[0].weighted)} <small>/10 each</small></div>`;
 }
 function renderWheel() {
   const options=queued();
@@ -486,7 +498,7 @@ function renderHost(tracks,completed) {
   $('queueCount').textContent=`${tracks.length} TRACKS`;
   $('exportSongs').disabled=!tracks.length;
   $('queueList').innerHTML=tracks.length?tracks.map(t=>`<div class="queue-entry"><div class="queue-entry-icon">${t.status==='closed'?'✓':t.status==='live'?'♫':'🍪'}</div>
-     <div class="queue-entry-info"><div class="queue-entry-name">${esc(t.title||'Untitled')}${t.community?'<span class="queue-tag">COMMUNITY</span>':''}${noteOf(t.id)?'<span class="queue-tag" title="Has host notes">NOTE</span>':''}</div><div class="queue-entry-creator">${esc(t.creator||'Community entry')}${t.genre?` · ${esc(t.genre)}`:''}</div>${t.comment?`<div class="queue-entry-meta">“${esc(t.comment)}”</div>`:''}</div>
+     <div class="queue-entry-info"><div class="queue-entry-name">${esc(t.title||'Untitled')}${sourceBadge(t.url)}${t.community?'<span class="queue-tag">COMMUNITY</span>':''}${noteOf(t.id)?'<span class="queue-tag" title="Has host notes">NOTE</span>':''}</div><div class="queue-entry-creator">${esc(t.creator||'Community entry')}${t.genre?` · ${esc(t.genre)}`:''}</div>${t.comment?`<div class="queue-entry-meta">“${esc(t.comment)}”</div>`:''}</div>
      <button class="queue-listen" data-listen="${esc(t.id)}" title="Listen and write notes" aria-label="Listen to ${esc(t.title||'this song')} and write notes">▶ Listen</button>
      ${t.status==='queued'?`<button class="queue-remove" data-remove="${esc(t.id)}" title="Remove queued song">×</button>`:`<span class="queue-entry-status ${t.status}">${t.status.toUpperCase()}</span>`}</div>`).join(''):'<div class="queue-empty">No tracks yet. Add them above.</div>';
   const sel=$('manualWinner'); const previous=sel.value;
@@ -702,10 +714,25 @@ async function playNow(id) {
     s.spinId=crypto.randomUUID(); markStatus(s,id,'live'); s.phase='voting'; s.currentId=id; s.lastClosedId='';
   });
 }
-function csvString(rows,title) {
-  const items=[['Rank','Tie','Song','Creator','Genre','Comment','Average / 10','Votes','Status','URL']];
-  rows.forEach(t=>items.push([t.rank??'',t.tied?'TIE':'',t.title,t.creator||'',t.genre||'',t.comment||'',t.average==null?'':t.average.toFixed(2),t.votes,t.status,t.url||'']));
+// A past evening keeps the ranks it had; its download adds how the songs rank by weighted score today.
+function csvString(rows,title,pastEvening=false) {
+  const weightedOf=t=>t.weighted??(t.average==null||!t.votes?null:weightedScore(t.average,t.votes));
+  const weightedRank=pastEvening?competitionRanks(rows,weightedOf):null;
+  const items=[['Rank','Tie','Song','Creator','Genre','Comment','Weighted score / 10',...(pastEvening?['Rank (weighted)']:[]),'Average / 10','Votes','Status','URL','Platform']];
+  rows.forEach(t=>{
+    const weighted=weightedOf(t);
+    items.push([t.rank??'',t.tied?'TIE':'',t.title,t.creator||'',t.genre||'',t.comment||'',weighted==null?'':weighted.toFixed(2),
+      ...(pastEvening?[weightedRank.get(t)??'']:[]),
+      t.average==null?'':t.average.toFixed(2),t.votes,t.status,t.url||'',songSource(t.url)]);
+  });
   return csvText(items);
+}
+// Ranks 1, 1, 3 by a score rounded to cents; rows without a score get no rank.
+function competitionRanks(rows,scoreOf) {
+  const scored=rows.map(t=>({t,k:scoreOf(t)==null?null:Math.round(scoreOf(t)*100)})).filter(x=>x.k!==null).sort((a,b)=>b.k-a.k);
+  const ranks=new Map();
+  scored.forEach((x,i)=>ranks.set(x.t,i>0 && x.k===scored[i-1].k?ranks.get(scored[i-1].t):i+1));
+  return ranks;
 }
 // The byte-order mark makes Excel read the file as UTF-8.
 function csvText(items) {
@@ -714,13 +741,13 @@ function csvText(items) {
 }
 // Every song of the evening with its details and the hosts' notes, for preparing the show.
 function songsCsv() {
-  const items=[['#','Song','Submitted by','Genre','Comment','Link','Added by','Status','Sent at','Host notes','Note saved by']];
+  const items=[['#','Song','Submitted by','Genre','Comment','Link','Added by','Status','Sent at','Host notes','Note saved by','Platform']];
   const sent=id=>submissions.find(x=>x.sessionId===night.sessionId && x.trackId===id)?.createdAt;
   const status={queued:'Waiting',live:'Playing',closed:'Played'};
   allTracks().forEach((t,i)=>{
     const note=noteOf(t.id), at=t.community?sent(t.id):null;
     items.push([i+1,t.title,t.creator||'',t.genre||'',t.comment||'',t.url||'',t.community?'Member':'Host',status[t.status]||t.status,
-      at?new Date(at).toLocaleString():'',note?.text||'',note?.editedBy||'']);
+      at?new Date(at).toLocaleString():'',note?.text||'',note?.editedBy||'',songSource(t.url)]);
   });
   return csvText(items);
 }
@@ -730,7 +757,7 @@ function downloadCsv(text,name) {
   a.href=url;a.download=`cookie-session-${name.replace(/[^a-z0-9_-]/gi,'-').slice(0,48)}.csv`;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
-function exportRows(rows,title) { downloadCsv(csvString(rows,title),title); }
+function exportRows(rows,title,pastEvening=false) { downloadCsv(csvString(rows,title,pastEvening),title); }
 const SUBMIT_FIELDS=['submitTitle','submitURL','submitGenre','submitComment','submitButton'];
 function renderSubmit() {
   const own=mySubmission(), song=own&&mySong(), status=own?(night.trackStatus||{})[own.trackId]||'queued':'';
@@ -825,6 +852,20 @@ async function makeNewNight() {
 }
 // MozartAI and Suno links: the songLookup function returns cover art, audio, length and lyrics. Their links expire after a few
 // hours, so answers are kept for half an hour per page and never stored.
+// Which song site a link comes from, read from the link alone, so songs submitted or played
+// before badges existed (and past evenings' downloads) get it too.
+function songSource(url) {
+  const u=String(url||'');
+  return /^https:\/\/(www\.)?mozartai\.com\//i.test(u)?'MozartAI':/^https:\/\/((www|app)\.)?suno\.(com|ai)\//i.test(u)?'Suno':'';
+}
+const SOURCE_ICONS={
+  Suno:'<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="0.8" y="4.2" width="1.7" height="3.6" rx="0.85"/><rect x="3.7" y="1.6" width="1.7" height="8.8" rx="0.85"/><rect x="6.6" y="3" width="1.7" height="6" rx="0.85"/><rect x="9.5" y="4.9" width="1.7" height="2.2" rx="0.85"/></svg>',
+  MozartAI:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.4 10.6 1v6.6a1.9 1.6 0 1 1-1.2-1.5V3.2L5.4 4.1v4.6a1.9 1.6 0 1 1-1.2-1.5z"/></svg>'
+};
+function sourceBadge(url) {
+  const s=songSource(url);
+  return s?`<span class="src-badge src-${s.toLowerCase()}" title="${s} song">${SOURCE_ICONS[s]}${s==='MozartAI'?'MOZART AI':'SUNO'}</span>`:'';
+}
 const SONG_LINK=/^https:\/\/((www\.)?mozartai\.com\/(s|song)\/[A-Za-z0-9-]{6,64}|((www|app)\.)?suno\.(com|ai)\/(s|song)\/[A-Za-z0-9-]{4,64})\/?(\?.*)?$/;
 const songCache=new Map();
 function songInfo(url) {
@@ -947,7 +988,7 @@ function renderPrelisten(fresh=false) {
   const t=prelistenId?allTracks().find(x=>x.id===prelistenId):null;
   $('prelistenCard').hidden=!t;
   if(!t){ $('prelistenAudio').pause?.(); return; }
-  $('prelistenTitle').textContent=t.title||'Untitled';
+  $('prelistenTitle').innerHTML=esc(t.title||'Untitled')+sourceBadge(t.url);
   $('prelistenMeta').textContent=[t.creator||'Host pick',t.genre,t.status==='queued'?'':t.status.toUpperCase()].filter(Boolean).join(' · ');
   $('prelistenComment').hidden=!t.comment; $('prelistenComment').textContent=t.comment?`“${t.comment}”`:'';
   const url=safeUrl(t.url), note=noteOf(t.id);
@@ -1149,7 +1190,7 @@ function attachListeners() {
   });
   $('historyRows').addEventListener('click',e=>{
     const key=e.target.closest('[data-export]')?.dataset.export;
-    const s=window.__cookieArchives?.get(key);if(s)exportRows(s.tracks,s.title);
+    const s=window.__cookieArchives?.get(key);if(s)exportRows(s.tracks,s.title,true);
   });
   $('submitForm').addEventListener('submit',submitSong);
   for(const id of ['submitTitle','submitURL','submitGenre','submitComment']) $(id).addEventListener('input',()=>{submitDirty=true;});

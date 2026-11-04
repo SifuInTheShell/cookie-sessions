@@ -824,7 +824,7 @@ test('the last queued song plays without a spin', async () => {
   assert.equal(d.elements.get('spinButton').textContent, '🍪 Spin the cookie!');
 });
 
-test('equal averages share a rank and the final screen shows co-champions', () => {
+test('equal weighted scores share a rank and the final screen shows co-champions', () => {
   const h = harness();
   h.run(`night={...night,phase:'finished',tracks:[
     {id:'a',title:'Chocolate Jam',creator:'Alice',status:'closed'},
@@ -844,7 +844,8 @@ test('equal averages share a rank and the final screen shows co-champions', () =
   const champion = h.elements.get('champion').innerHTML;
   assert.match(champion, /IT’S A TIE · 2 TOP COOKIES/);
   assert.match(champion, /Chocolate Jam[\s\S]*Night Drive/);
-  assert.match(champion, /8\.00 <small>\/10 each/);
+  assert.match(champion, /6\.20 <small>\/10 each/, 'the shared weighted score');
+  assert.match(champion, /Alice · avg 8\.00 · 2 votes/);
   const csv = h.run(`csvString(enriched().board,'x')`);
   assert.match(csv, /"Rank","Tie","Song"/);
   assert.match(csv, /"1","TIE","Chocolate Jam"[\s\S]*"1","TIE","Night Drive"[\s\S]*"3","","Slow Burn"[\s\S]*"","","Played already"/);
@@ -896,7 +897,7 @@ test('hosts pre-listen to any song and keep shared notes that come back when it 
   h.elements.get('queueList').listeners.click({ target: { closest: sel => sel === '[data-listen]' ? { dataset: { listen: 'sub_u1' } } : null } });
   await h.settle();
   assert.equal(h.elements.get('prelistenCard').hidden, false);
-  assert.equal(h.elements.get('prelistenTitle').textContent, 'Fan Song');
+  assert.match(h.elements.get('prelistenTitle').innerHTML, /^Fan Song<span class="src-badge src-mozartai" title="MozartAI song"><svg[\s\S]*<\/svg>MOZART AI<\/span>$/);
   assert.equal(h.elements.get('prelistenMeta').textContent, 'dave · Synthwave');
   assert.deepEqual(lookups, [['songLookup', 'https://mozartai.com/s/in63aYs1lNAR']]);
   assert.equal(h.elements.get('prelistenAudio').src, 'https://mozart-assets.b-cdn.net/a.mp3?token=t');
@@ -1001,10 +1002,10 @@ test('hosts download every song with links and notes at any time, not only after
   assert.equal(h.elements.get('exportSongs').disabled, false);
   const csv = h.run('songsCsv()');
   const lines = csv.slice(1).split('\r\n');
-  assert.equal(lines[0], '"#","Song","Submitted by","Genre","Comment","Link","Added by","Status","Sent at","Host notes","Note saved by"');
-  assert.match(lines[1], /^"1","Chocolate Jam","Alice","","","","Host","Waiting","","",""$/);
+  assert.equal(lines[0], '"#","Song","Submitted by","Genre","Comment","Link","Added by","Status","Sent at","Host notes","Note saved by","Platform"');
+  assert.match(lines[1], /^"1","Chocolate Jam","Alice","","","","Host","Waiting","","","",""$/);
   assert.match(lines[3], /^"3","Played already","Carol",.*"Played"/);
-  assert.match(lines[4], /^"4","Fan Song","dave","Synthwave","Turn it up","https:\/\/suno\.com\/song\/abc","Member","Waiting","[^"]+","Big chorus","baker"$/);
+  assert.match(lines[4], /^"4","Fan Song","dave","Synthwave","Turn it up","https:\/\/suno\.com\/song\/abc","Member","Waiting","[^"]+","Big chorus","baker","Suno"$/);
   assert.equal(lines.length, 5, 'removed songs are left out');
   assert.equal(csv[0], '﻿');
   // Nothing to download yet: the button is off.
@@ -1236,6 +1237,65 @@ test('live lyrics follow the host player: the position is shared so members scro
   h.context.saved = undefined;
   h.run('sharePlayback();');
   assert.equal(h.context.saved, undefined);
+});
+
+test('song titles carry a Suno or MozartAI badge, worked out from the link, also for past evenings', () => {
+  const h = harness();
+  assert.equal(h.run(`songSource('https://suno.com/song/b657d29a-5a39-4d01-9e4f-a427277c6db7')`), 'Suno');
+  assert.equal(h.run(`songSource('https://app.suno.ai/song/x')`), 'Suno');
+  assert.equal(h.run(`songSource('https://mozartai.com/s/in63aYs1lNAR')`), 'MozartAI');
+  assert.equal(h.run(`songSource('https://example.com/song')`), '');
+  assert.equal(h.run(`songSource('https://notsuno.com/song/x')`), '');
+  assert.equal(h.run(`sourceBadge('')`), '');
+  // Played songs on the chart, the host's song list, and the live stage.
+  h.run(`night={...night,phase:'voting',currentId:'b',tracks:[
+    {id:'a',title:'Old One',creator:'Alice',status:'closed',url:'https://suno.com/song/x'},
+    {id:'b',title:'Now On',creator:'Bob',status:'live',url:'https://mozartai.com/s/abc123'},
+    {id:'c',title:'Plain',creator:'Carol',status:'queued',url:'https://example.com/x'}]};
+    votes=[{sessionId:'test',trackId:'a',userId:'v',scoreHalf:14}];render();`);
+  assert.match(h.elements.get('leaderRows').innerHTML, /<span class="leader-title">Old One<\/span><span class="src-badge src-suno"/);
+  assert.match(h.elements.get('queueList').innerHTML, /Now On<span class="src-badge src-mozartai"[\s\S]*Plain(?!<span class="src-badge)/);
+  assert.match(h.elements.get('songSource').innerHTML, /src-mozartai[\s\S]*MOZART AI/);
+  // A past evening's download gets the Platform column from the links it saved.
+  const archived = [{ rank: 1, title: 'Old One', creator: 'Alice', votes: 1, average: 7, status: 'closed', url: 'https://suno.com/song/x' }];
+  h.context.archived = archived;
+  const csv = h.run('csvString(archived,"Last week")');
+  assert.match(csv, /"Weighted score \/ 10","Average \/ 10","Votes","Status","URL","Platform"\r\n"1","","Old One","Alice","","","5\.50","7\.00","1","closed","https:\/\/suno\.com\/song\/x","Suno"$/, 'old evenings get the weighted score from their saved average and votes');
+});
+
+test('weighted score: many consistent votes beat a lucky few', () => {
+  const h = harness();
+  // 2 votes of 8.0 against 7 votes from 7.5 to 8.5 (average 7.86).
+  h.run(`night={...night,phase:'between',tracks:[
+    {id:'few',title:'Few Votes',creator:'Ann',status:'closed'},
+    {id:'many',title:'Many Votes',creator:'Ben',status:'closed'}]};
+    votes=[16,16].map((s,i)=>({sessionId:'test',trackId:'few',userId:'f'+i,scoreHalf:s}))
+      .concat([15,15,15,16,16,16,17].map((s,i)=>({sessionId:'test',trackId:'many',userId:'m'+i,scoreHalf:s})));render();`);
+  const board = Array.from(h.run('enriched().board'), t => [t.id, t.rank, Number(t.average.toFixed(2)), Number(t.weighted.toFixed(2))]);
+  assert.deepEqual(board, [['many', 1, 7.86, 7], ['few', 2, 8, 6.2]]);
+  const rows = h.elements.get('leaderRows').innerHTML;
+  assert.match(rows, /Many Votes[\s\S]*7 votes · avg 7\.86[\s\S]*7\.00<span>\/10[\s\S]*Few Votes[\s\S]*2 votes · avg 8\.00[\s\S]*6\.20<span>\/10/);
+  assert.match(html, /Ranked by weighted score: every song starts with 3 neutral votes of 5\.0/);
+  // The live panel shows the plain average while people vote.
+  assert.match(html, /AVERAGE SO FAR/);
+});
+
+test('past evenings keep their ranks; their download adds the weighted rank beside them', () => {
+  const h = harness();
+  // Saved under the old plain-average ranking: the two-vote song won.
+  h.context.past = [
+    { rank: 1, title: 'Few Votes', creator: 'Ann', votes: 2, average: 8, status: 'closed', url: '' },
+    { rank: 2, title: 'Many Votes', creator: 'Ben', votes: 7, average: 55 / 7, status: 'closed', url: '' },
+    { rank: null, title: 'Unrated', creator: 'Cy', votes: 0, average: null, status: 'closed', url: '' }];
+  const lines = h.run('csvString(past,"Old night",true)').slice(1).split('\r\n');
+  assert.equal(lines[0], '"Rank","Tie","Song","Creator","Genre","Comment","Weighted score / 10","Rank (weighted)","Average / 10","Votes","Status","URL","Platform"');
+  assert.equal(lines[1], '"1","","Few Votes","Ann","","","6.20","2","8.00","2","closed","",""');
+  assert.equal(lines[2], '"2","","Many Votes","Ben","","","7.00","1","7.86","7","closed","",""');
+  assert.equal(lines[3], '"","","Unrated","Cy","","","","","","0","closed","",""');
+  // Tonight's download has no extra column: its rank already is the weighted one.
+  assert.doesNotMatch(h.run('csvString(past,"Tonight")'), /Rank \(weighted\)/);
+  // The past-evening button asks for the extra column.
+  assert.match(html, /exportRows\(s\.tracks,s\.title,true\)/);
 });
 
 test('Firestore rules cover community submissions', () => {
