@@ -44,7 +44,7 @@ function harness({ reduceMotion = false, now = 1_700_000_000_000, search = '' } 
       scrollIntoView() { this.scrolled = true; },
       appendChild(child) { this.children.push(child); }, append() {}, remove() {},
       reset() { this.wasReset = true; }, focus() {}, close() {}, showModal() {}, pause() { this.paused = true; },
-      setAttribute() {}, removeAttribute(name) { delete this[name]; },
+      setAttribute() {}, getAttribute(name) { return this[name] ?? null; }, removeAttribute(name) { delete this[name]; },
       addEventListener(type, fn) { this.listeners[type] = fn; }
     });
   }
@@ -81,7 +81,7 @@ function harness({ reduceMotion = false, now = 1_700_000_000_000, search = '' } 
     doc: (parent, ...ids) => ({ id: ids.at(-1), path: [parent?.path, ...ids].filter(Boolean).join('/') }), collection: () => ({}), getDocs: async () => ({ docs: [] }), serverTimestamp: () => 'server-time',
     window: { matchMedia: () => ({ matches: reduceMotion }), prompt: () => null },
     location: { href: `https://example.test/${search}`, search, origin: 'https://example.test', pathname: '/' }, navigator: {}, confirm: () => true,
-    createSpinPlan: wheel.createSpinPlan, spinAngle: wheel.spinAngle, WHEEL_THEMES: wheel.WHEEL_THEMES, themeKey: wheel.themeKey,
+    createSpinPlan: wheel.createSpinPlan, spinAngle: wheel.spinAngle, WHEEL_THEMES: wheel.WHEEL_THEMES, themeKey: wheel.themeKey, WheelSound: wheel.WheelSound,
     // Stand-in renderer: records what the page asked the wheel to paint.
     CookieWheel: class {
       constructor() { this.draws = []; this.theme = 'cookie'; }
@@ -139,7 +139,10 @@ test('the native cookie wheel replaces the embed in the main stage', () => {
   const panel = html.slice(html.indexOf('id="wheelPanel"'), html.indexOf('id="livePanel"'));
   assert.match(panel, /<canvas id="wheelCanvas" width="720" height="720"/);
   assert.ok(panel.indexOf('id="wheelCanvas"') < panel.indexOf('id="spinButton"'), 'spin button sits under the wheel');
-  assert.doesNotMatch(html, /<iframe|externalWheel|originalWheelFrame|postMessage|wheelofnames\.com|WHEEL_URL/);
+  // The only frames allowed are the two song-player slots for Suno's official embed; the wheel is never framed.
+  const withoutSongPlayers = html.replace(/<iframe id="(liveEmbed|prelistenEmbed)" class="song-embed"[^>]*><\/iframe>/g, '');
+  assert.equal((html.match(/<iframe/g) || []).length, 2);
+  assert.doesNotMatch(withoutSongPlayers, /<iframe|externalWheel|originalWheelFrame|postMessage|wheelofnames\.com|WHEEL_URL/);
   assert.doesNotMatch(html, /\.wheel-shell|\.wheel-disc|\.wheel-pointer|\.wheel-center|external-wheel/);
   assert.match(html, /from '\.\/cookie-wheel\.mjs'/);
   assert.match(html, /\.native-cookie-wheel\{[^}]*max-width:560px/);
@@ -1138,9 +1141,12 @@ test('owners add and remove co-hosts in the app; co-hosts host right away but ca
 });
 
 test('the screen-share view hides private and control parts but keeps the host player', async () => {
-  for (const part of ['#hostPanel', '#liveNote', '#submitCard', '.vote-form', '.score-block', '#userName', '#logoutButton'])
+  for (const part of ['#hostPanel', '#liveNote', '#submitCard', '#userName', '#logoutButton'])
     assert.ok(html.includes(`.stage-view ${part}`), `${part} is hidden in the screen-share view`);
   assert.ok(!html.includes('.stage-view #hostPlayer'));
+  // The presenter votes too: slider and vote button stay in the presenter view.
+  for (const part of ['.vote-form', '.score-block', '#voteMessage', '.vote-intro'])
+    assert.ok(!html.includes(`.stage-view ${part}`), `${part} stays visible for the presenter`);
   const h = harness({ search: '?view=stage' });
   assert.equal(h.run('STAGE_VIEW'), true);
   h.run(`hostRoleWas=null;applyHostRole();`);
@@ -1309,6 +1315,134 @@ test('Firestore rules cover community submissions', () => {
   assert.match(rules, /s\.url\.matches\('https:\/\/\.\*'\)/);
   assert.match(rules, /request\.resource\.data\.createdAt == resource\.data\.createdAt/);
   assert.match(rules, /allow delete: if isHost\(\)/);
+});
+
+test('the wheel clacks once per slice edge, slowing down with the wheel, and chimes once when it lands', () => {
+  const sound = new wheel.WheelSound(() => null);
+  const clacks = []; let chimes = 0;
+  sound.clack = when => clacks.push(when); sound.chime = () => chimes++;
+  const ctx = { state: 'running', currentTime: 0 };
+  sound.ctx = ctx;
+  const plan = wheel.createSpinPlan(Array.from({ length: 12 }, (_, i) => ({ id: `t${i}`, title: 'x' })), 0, fixedRandom([5, 0x80000000]));
+  for (let t = 0; t <= plan.spinDurationMs; t += 16) { ctx.currentTime = t / 1000; sound.follow('spin-1', wheel.spinAngle(plan, t), 12); }
+  sound.land('spin-1'); sound.land('spin-1');
+  assert.ok(clacks.length > 40, `plenty of clacks (${clacks.length})`);
+  const gaps = clacks.slice(1).map((c, i) => c - clacks[i]);
+  assert.ok(Math.min(...gaps) >= 0.028 - 1e-9, 'never faster than one clack per 28 ms');
+  const firstGaps = gaps.slice(0, 10).reduce((a, b) => a + b) / 10, lastGap = gaps.at(-1);
+  assert.ok(lastGap > 8 * firstGaps, `the last clacks are far apart (${lastGap.toFixed(3)} s vs ${firstGaps.toFixed(3)} s at the start)`);
+  assert.equal(chimes, 1, 'one chime per spin');
+  // A new spin starts fresh; a muted or not-yet-unlocked viewer hears nothing.
+  const before = clacks.length;
+  sound.muted = true;
+  for (let t = 0; t <= 3000; t += 16) { ctx.currentTime = 20 + t / 1000; sound.follow('spin-2', wheel.spinAngle(plan, t), 12); }
+  sound.land('spin-2');
+  sound.muted = false; ctx.state = 'suspended';
+  for (let t = 0; t <= 3000; t += 16) { ctx.currentTime = 40 + t / 1000; sound.follow('spin-3', wheel.spinAngle(plan, t), 12); }
+  assert.equal(clacks.length, before);
+  assert.equal(chimes, 1);
+  // Without Web Audio (as here in Node) it stays silent and never throws.
+  const plain = new wheel.WheelSound();
+  plain.unlock(); plain.follow('x', 3, 12); plain.land('x');
+  assert.equal(plain.available, false);
+});
+
+test('the page plays the shared spin through the wheel sound and hosts always see a Presenter button', async () => {
+  const h = harness();
+  const followed = [];
+  h.run(`wheelSound.follow=(...a)=>__followed.push(a);wheelSound.land=id=>__followed.push(['land',id]);`.replace(/__followed/g, 'followed'));
+  h.context.followed = followed;
+  spinningFixture(h);
+  h.run('render();');
+  h.frame(); h.advance(5000); h.frame();
+  assert.ok(followed.length >= 2 && followed.every(f => f[0] === 'spin-1' && f[2] === 2), 'every frame of the shared spin reaches the sound');
+  h.advance(6000);
+  assert.deepEqual(Array.from(followed.at(-1)), ['land', 'spin-1']);
+  // Presenter view: big button in the live step, and one in the header for hosts (not inside the presenter window).
+  assert.match(html, /<button id="openStage" class="button button-presenter presenter-big"[^>]*>📺 Open presenter view/);
+  h.run(`hostRoleWas=null;applyHostRole();`);
+  assert.equal(h.elements.get('presenterButton').hidden, false);
+  h.run(`authUser={uid:'viewer'};hostRoleWas=null;applyHostRole();`);
+  assert.equal(h.elements.get('presenterButton').hidden, true);
+  const stage = harness({ search: '?view=stage' });
+  stage.run(`hostRoleWas=null;applyHostRole();`);
+  assert.equal(stage.elements.get('presenterButton').hidden, true);
+  // In Node there is no Web Audio, so the sound button stays hidden.
+  assert.equal(h.elements.get('soundToggle').hidden, true);
+});
+
+test('a song file that will not play hides the player instead of leaving a dead one', () => {
+  const h = harness();
+  const live = h.elements.get('liveAudio'), pre = h.elements.get('prelistenAudio');
+  h.elements.get('hostPlayer').hidden = false;
+  live.listeners.error();
+  assert.equal(h.elements.get('hostPlayer').hidden, false, 'an empty player (no file yet) is left alone');
+  live.src = 'https://cdn1.suno.ai/blocked.mp4';
+  live.listeners.error();
+  assert.equal(h.elements.get('hostPlayer').hidden, true);
+  assert.ok(h.toasts().some(t => /cannot be played here/.test(t)));
+  pre.hidden = false; pre.src = 'https://example.test/encrypted.m4a';
+  pre.listeners.error();
+  assert.equal(pre.hidden, true);
+  assert.equal(h.elements.get('prelistenStatus').textContent, 'This song cannot be played here. Open the link to listen.');
+});
+
+test('Suno songs play in Suno\'s own embedded player; only Suno embed addresses are framed', async () => {
+  const h = harness();
+  h.run('functions={};');
+  const SUNO = 'https://suno.com/embed/b657d29a-5a39-4d01-9e4f-a427277c6db7';
+  h.context.httpsCallable = () => async () => ({ data: { audio: '', embed: SUNO, duration: 275, lyrics: '', cover: '' } });
+  // Pre-listening: the embed instead of our audio player.
+  h.run(`night={...night,tracks:night.tracks.map(t=>t.id==='a'?{...t,url:'https://suno.com/song/b657d29a-5a39-4d01-9e4f-a427277c6db7'}:t)};render();openPrelisten('a');`);
+  await h.settle();
+  assert.equal(h.elements.get('prelistenEmbed').hidden, false);
+  assert.equal(h.elements.get('prelistenEmbed').src, SUNO);
+  assert.equal(h.elements.get('prelistenAudio').hidden, true);
+  assert.equal(h.elements.get('prelistenStatus').textContent, '');
+  // Closing the card stops it.
+  h.elements.get('prelistenClose').listeners.click();
+  assert.equal(h.elements.get('prelistenEmbed').hidden, true);
+  assert.equal(h.elements.get('prelistenEmbed').src, undefined);
+  // Live: the host's mini player is the embed; members get none.
+  h.run(`night={...night,phase:'voting',currentId:'a',tracks:night.tracks.map(t=>t.id==='a'?{...t,status:'live'}:t)};render();`);
+  await h.settle();
+  assert.equal(h.elements.get('hostPlayer').hidden, false);
+  assert.equal(h.elements.get('liveEmbed').src, SUNO);
+  assert.equal(h.elements.get('liveAudio').hidden, true);
+  assert.equal(h.elements.get('liveLength').textContent, 'Song length 4:35');
+  h.run(`authUser={uid:'viewer'};hostVisible=false;activeTrackId='';render();`);
+  await h.settle();
+  assert.equal(h.elements.get('hostPlayer').hidden, true);
+  // Nothing but a Suno embed address ever goes into a frame.
+  h.run(`setEmbed($('liveEmbed'),'https://evil.test/embed/x');`);
+  assert.equal(h.elements.get('liveEmbed').hidden, true);
+  assert.equal(h.elements.get('liveEmbed').src, undefined);
+});
+
+test('local test logins exist only on localhost with ?emulator, and only against the emulators', () => {
+  assert.equal(harness().run('LOCAL_TEST'), false, 'not on a normal address');
+  assert.equal(harness({ search: '?emulator' }).run('LOCAL_TEST'), false, 'not on another host even with ?emulator');
+  assert.match(html, /const LOCAL_TEST = \['localhost','127\.0\.0\.1'\]\.includes\(location\.hostname\) && new URLSearchParams\(location\.search\)\.has\('emulator'\);/);
+  assert.match(html, /if\(LOCAL_TEST\) \{\s*connectAuthEmulator\(auth,'http:\/\/127\.0\.0\.1:9099'/, 'test mode always talks to the emulators');
+});
+
+test('the presenter view has Close voting for hosts during voting; the next spin follows from the wheel', async () => {
+  const stage = harness({ search: '?view=stage' });
+  stage.run(`night={...night,phase:'voting',currentId:'a',tracks:night.tracks.map(t=>t.id==='a'?{...t,status:'live'}:t)};render();`);
+  assert.equal(stage.elements.get('stageClose').hidden, false);
+  await stage.elements.get('stageClose').listeners.click();
+  await stage.settle();
+  assert.equal(stage.context.saved.phase, 'between');
+  assert.equal(stage.context.saved.tracks.find(t => t.id === 'a').status, 'closed');
+  stage.run('night=saved;render();');
+  assert.equal(stage.elements.get('stageClose').hidden, true, 'gone once voting is closed');
+  assert.equal(stage.elements.get('spinButton').hidden, false, 'the presenter spins the next song from the wheel');
+  // Members in the presenter window, and hosts in the normal view, do not get this button.
+  stage.run(`night={...night,phase:'voting',currentId:'b'};authUser={uid:'viewer'};render();`);
+  assert.equal(stage.elements.get('stageClose').hidden, true);
+  const main = harness();
+  main.run(`night={...night,phase:'voting',currentId:'a'};render();`);
+  assert.equal(main.elements.get('stageClose').hidden, true, 'the normal view uses the control room instead');
 });
 
 test('the original painter draws the queued titles at the shared angle', () => {

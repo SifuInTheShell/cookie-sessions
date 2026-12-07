@@ -7,5 +7,6 @@
     ]
   },
   "firestore": {"rules": "firestore.rules"},
-  "functions": [{"source": "functions", "codebase": "default", "runtime": "nodejs22", "ignore": ["node_modules", "test", ".env.example", "*.local"]}]
+  "functions": [{"source": "functions", "codebase": "default", "runtime": "nodejs22", "ignore": ["node_modules", "test", ".env.example", "*.local"]}],
+  "emulators": {"auth": {"port": 9099}, "firestore": {"port": 8080}, "functions": {"port": 5001}, "hosting": {"port": 5000}, "ui": {"enabled": true, "port": 4000}}
 }

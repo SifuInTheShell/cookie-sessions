@@ -44,11 +44,11 @@ A click-by-click version for non-technical users is in `DEPLOY-GUIDE.md`.
 - **Wheel looks.** `WHEEL_THEMES` in `public/cookie-wheel.mjs` maps a key to a picture in `public/assets/`; the host's choice is `wheelTheme` on the event document, so every page paints the same wheel. A new evening keeps the current look. Picture sources and licenses are in `public/assets/IMAGE-CREDITS.md`; a test checks every theme has a file and a credit.
 - **Song covers (MozartAI and Suno).** The `songLookup` callable (members only) turns a song link into title, cover, audio, length and lyrics:
   - MozartAI (`functions/mozart.js`): `mozartai.com/s/…` or `/song/…`; follows the share redirect to the song id and asks MozartAI's website API, which only allows mozartai.com in the browser. Its file links expire after about six hours.
-  - Suno (`functions/suno.js`): `suno.com/song/…`, `suno.com/s/…` or `app.suno.ai/song/…`, **published songs only**; reads Suno's public song data. Suno often blocks the plain MP3 for other sites, so the player uses the song's MP4 (same sound, larger file).
+  - Suno (`functions/suno.js`): `suno.com/song/…`, `suno.com/s/…` or `app.suno.ai/song/…`, **published songs only**; reads Suno's public song data. Suno now blocks its MP3 and MP4 files for other sites and encrypts the audio it lists for its own player, so Suno songs play in Suno's official embedded player (`https://suno.com/embed/<id>`, the only address the page will frame); lyrics for Suno songs are shown but cannot follow the embedded player, so they scroll by hand. A song file that fails to play hides the player and points the host to the song's page instead of leaving a dead player.
   - Answers are cached 30 minutes per function instance and per page, never stored. While such a song plays, its cover turns on the record at 33⅓ rpm. **Both depend on undocumented website data** that can change without notice; when a lookup fails, the page falls back to the plain record and the normal link.
 - **Caching.** `firebase.json` sends `Cache-Control: no-cache` for all hosted files, so browsers revalidate after each deploy and never mix an old page with a new module.
 
-## Co-hosts, live-show tools, screen-share view
+## Co-hosts, live-show tools, presenter view, wheel sound
 
 - **Owners and co-hosts.** `HOST_UIDS` (with `OWNER_NAMES`) in the page and `isOwner()` in the rules list the owners. Co-hosts live in `config/hosts` (`ids`, `names`, `updatedBy`): readable by members, written only by owners (signed with their Discord name). The rules' `isHost()` is owner or listed co-host, so co-hosts have every host right except changing that list. Pages listen to `config/hosts` and switch a co-host's page to host mode at once (`applyHostRole()` re-subscribes to song details and notes).
 - **Oops buttons.** `closeVoting()` remembers `lastClosedId`; **Re-open voting** (`reopenVoting()`) makes that song live again with its votes. **Skip** (`putBackInJar()`) returns the live song to the queue, makes a community song private again (drops its `revealed` entry), and deletes its votes (hosts may delete ballots) so it gets a fresh round. Finishing the evening clears `lastClosedId`.
@@ -57,7 +57,8 @@ A click-by-click version for non-technical users is in `DEPLOY-GUIDE.md`.
 - **Platform badges.** A small SUNO or MOZART AI pill sits next to song titles (host song list, pre-listen card, live stage, chart, standings, champion). `songSource()` reads it from the link alone, so songs submitted earlier get it too, and the downloads have a Platform column, which also works for past evenings because their saved songs keep their links. Members see a badge only where they see the title, i.e. once a song has played.
 - **Host player and voters.** For MozartAI and Suno songs, hosts get an audio player under the song title (`showLiveMedia()`), and the live step shows the song length and the names that have voted.
 - **Message to everyone.** `banner` on the event document (≤ 140 characters), shown at the top of every page.
-- **Screen-share view.** `?view=stage` (opened from the live step) adds `stage-view` to the body: CSS hides the control room, notes, vote form, submit card, and account buttons; the host player stays so the host can play into the shared window.
+- **Presenter view.** `?view=stage` (opened from the **Presenter view** button in the header or the big button at the top of the live step) adds `stage-view` to the body: CSS hides the control room, notes, vote form, submit card, and account buttons; the host player stays so the host can play into the shared window.
+- **Wheel sound.** `WheelSound` in `public/cookie-wheel.mjs` plays a wood-block "tok" (two short wooden resonances plus a soft click, generated with Web Audio, no audio files) at a slightly varied pitch whenever a slice edge passes the pointer, so the clacks slow down with the shared spin, and a two-tone chime when it lands; at most one clack per 28 ms at top speed. Browsers allow sound only after a click or key press on the page, so the first one unlocks it; the button under the wheel shows the state and lets each viewer mute it (remembered in that browser). With reduced motion there are no clacks, only the chime.
 
 ## Adding a host later
 
@@ -105,6 +106,10 @@ Plain averages favour songs with few votes (two votes of 8.0 beat seven votes av
 Each Discord account of a server member is one Firebase identity. Firestore security rules prevent that identity from submitting more than one ballot per track and prevent updates after the host closes the round. Someone with several Discord accounts on the server still gets several votes; the server's own moderation is the limit.
 
 Scores and nicknames are in Firestore and readable to any logged-in server member to support the client-side leaderboard. Avoid storing confidential details. Firebase Cloud Firestore region and data retention should be selected with your community's privacy expectations in mind.
+
+## Testing locally without Discord
+
+Run `firebase emulators:start --only auth,firestore,functions,hosting --project demo-cookie` (needs `functions/.env` and a git-ignored `functions/.secret.local` with any `DISCORD_CLIENT_SECRET=` value), then open `http://localhost:5000/?emulator`. The page then talks only to the emulators on this computer (an empty database, local functions that still look up MozartAI and Suno) and offers test logins as Callandra (owner) and two members, Anna and Ben, without Discord. The mode is off unless the address is `localhost` or `127.0.0.1` with `?emulator`, and its unsigned test tokens are accepted only by the Auth emulator. Use a second browser profile or a private window to be a second person at the same time.
 
 ## Checks and limitations
 

@@ -22,3 +22,6 @@ node_modules/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local browser-test output
+.playwright-mcp/

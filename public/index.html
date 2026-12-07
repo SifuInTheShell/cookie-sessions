@@ -46,20 +46,28 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
 .oops-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}.oops-row:empty{display:none}.host-voters{margin:-8px 0 14px}
 .show-extras{margin-top:20px}.show-extras .host-hint{margin:10px 0 12px}
 .team-card{margin-top:20px}.team-list{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}.team-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#3b2920;border:1px solid #664434;border-radius:10px;padding:8px 12px;font-size:13px;color:#e9c49d}.team-row b{color:var(--cream)}
-.stage-view #userName,.stage-view #hostToggle,.stage-view #logoutButton,.stage-view .ticker,.stage-view #submitCard,.stage-view .how-card,.stage-view .community-card,.stage-view #hostPanel,.stage-view .footer,.stage-view #liveNote,.stage-view .vote-intro,.stage-view .score-block,.stage-view .vote-form,.stage-view #voteMessage,.stage-view .divider-line{display:none!important}.stage-view .intro{padding:22px 0 18px}.stage-view .song-title{font-size:clamp(30px,4vw,46px)}.stage-view .host-player .micro{display:none}
+.stage-view #userName,.stage-view #hostToggle,.stage-view #logoutButton,.stage-view .ticker,.stage-view #submitCard,.stage-view .how-card,.stage-view .community-card,.stage-view #hostPanel,.stage-view .footer,.stage-view #liveNote{display:none!important}.stage-view .intro{padding:22px 0 18px}.stage-view .song-title{font-size:clamp(30px,4vw,46px)}.stage-view .host-player .micro{display:none}
 .lyrics{max-width:520px;margin:18px auto 0;max-height:240px;overflow-y:auto;padding:22px 18px;border:1px solid #5e3f2f;border-radius:12px;background:#231711;text-align:center;font-family:var(--display);font-size:16px;line-height:1.6;color:var(--cream);scrollbar-width:thin;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.lyrics p{margin:0;color:var(--cream)}.lyrics-tag{font-family:var(--body);font-size:10px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);margin:12px 0 4px}.lyrics-gap{height:10px}
 .prelisten-main .lyrics{margin:10px 0 0;max-width:none;max-height:200px;font-size:14px}.stage-view .lyrics{max-height:42vh;font-size:20px;max-width:640px}
 .src-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 8px 2px 6px;border-radius:999px;border:1px solid transparent;font-family:var(--body);font-size:9px;font-weight:900;letter-spacing:1px;line-height:1.5;vertical-align:middle;white-space:nowrap;flex-shrink:0;text-shadow:0 1px 1px #0005;box-shadow:inset 0 1px 0 #ffffff2e,0 2px 9px #0006}.src-badge svg{width:11px;height:11px;fill:currentColor;flex-shrink:0}
 .src-suno{color:#fff5ea;background:linear-gradient(120deg,#e8673c,#c42f7d);border-color:#ffa47a70}.src-mozartai{color:#f3eeff;background:linear-gradient(120deg,#5546d8,#a052dc);border-color:#bba8ff70}
 .leader-song{display:flex;align-items:center;min-width:0}.leader-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.song-source:empty{display:none}.song-source{display:inline-block;margin-top:10px}.song-source .src-badge{margin-left:6px;font-size:10px;padding:3px 10px 3px 8px}.song-source .src-badge svg{width:13px;height:13px}.champion-name .src-badge{font-size:10px}
 .board-rule{font-size:11px;line-height:1.5;color:var(--muted);margin:14px 2px 0}
+.button-presenter{background:linear-gradient(120deg,#ff8b6a,#f6b961);color:#2b180f;border:0;font-weight:900;box-shadow:0 0 0 1px #ffc97c66,0 6px 22px #ff8b6a55;animation:presenterGlow 2.6s ease-in-out infinite}.button-presenter:not(:disabled):hover{filter:brightness(1.08)}
+@keyframes presenterGlow{50%{box-shadow:0 0 0 2px #ffc97caa,0 6px 30px #ff8b6aa8}}
+.presenter-big{width:100%;flex-direction:column;gap:3px;padding:16px 14px;font-size:15px;margin:2px 0 8px;white-space:normal}.presenter-big small{font-size:11px;font-weight:700;opacity:.8}
+.sound-toggle{margin-top:12px;background:#2b1d16;border:1px solid #6b4b39;color:#e7cbb2;border-radius:999px;padding:6px 14px;font-size:11px;font-weight:800}.sound-toggle:hover{background:#3a271d}
+@media(max-width:440px){#presenterButton{display:none}}.stage-view #presenterButton{display:none!important}
+.song-embed{display:block;width:100%;height:240px;border:0;border-radius:12px;margin-top:8px;background:#1b1830}
+.test-logins{margin-top:18px;padding-top:14px;border-top:1px dashed #8a6043;display:flex;flex-direction:column;gap:8px}.test-logins .micro{color:#ff9a6e}
+.stage-close{width:100%;margin:0 0 16px;padding:15px;font-size:14px}
 .leader-tie{display:block;font-size:8px;letter-spacing:1.3px;font-weight:900;color:var(--bright);margin-top:3px}
 </style>
 
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
-  <section id="loginGate" class="login-gate" aria-labelledby="loginHeading"><div class="login-card"><div class="dialog-cookie">🍪</div><div class="micro">COOKIE SESSIONS · MEMBERS ONLY</div><h2 id="loginHeading">Pull up a <em>chair.</em></h2><p>Log in with the Discord account you use on our server. We only check that you are a member, and your server name goes on your votes and songs.</p><button id="discordLogin" class="button button-primary" type="button" hidden>Log in with Discord ↗</button><p id="loginStatus" class="login-status" aria-live="polite">Checking your login…</p></div></section>
+  <section id="loginGate" class="login-gate" aria-labelledby="loginHeading"><div class="login-card"><div class="dialog-cookie">🍪</div><div class="micro">COOKIE SESSIONS · MEMBERS ONLY</div><h2 id="loginHeading">Pull up a <em>chair.</em></h2><p>Log in with the Discord account you use on our server. We only check that you are a member, and your server name goes on your votes and songs.</p><button id="discordLogin" class="button button-primary" type="button" hidden>Log in with Discord ↗</button><p id="loginStatus" class="login-status" aria-live="polite">Checking your login…</p><div id="testLogins" class="test-logins" hidden></div></div></section>
   <div id="app" class="app-wrap" hidden>
     <header class="site-header">
       <div class="brand">
@@ -69,6 +77,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
       <div class="header-right">
         <div id="eventStatus" class="event-status"><span class="status-dot"></span><span>LOADING THE OVEN</span></div>
         <span id="userName" class="user-chip"></span>
+        <button id="presenterButton" class="button button-presenter button-small" type="button" hidden title="Clean window for your Discord screen share">📺 Presenter view</button>
         <button id="hostToggle" class="button button-ghost button-small" type="button" hidden><span class="gear-icon">⚙</span> Host controls</button>
         <button id="logoutButton" class="button button-ghost button-small" type="button">Log out</button>
       </div>
@@ -88,7 +97,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
           <div id="wheelPanel" class="wheel-panel">
             <div class="wheel-glow" aria-hidden="true"></div>
             <div class="native-cookie-wheel"><canvas id="wheelCanvas" width="720" height="720" role="img" aria-label="Chocolate-chip cookie wheel of queued songs"></canvas></div>
-            <div class="wheel-message"><div id="wheelHeadline" class="wheel-title">Whose song gets baked next?</div><p id="wheelSubtitle">The host spins the cookie to choose the next track.</p><div id="spinCountdown" class="spin-countdown" aria-live="polite"></div></div>
+            <div class="wheel-message"><div id="wheelHeadline" class="wheel-title">Whose song gets baked next?</div><p id="wheelSubtitle">The host spins the cookie to choose the next track.</p><div id="spinCountdown" class="spin-countdown" aria-live="polite"></div><button id="soundToggle" class="sound-toggle" type="button" hidden></button></div>
             <div id="standings" class="standings" hidden><div id="standingsTitle" class="micro">STANDINGS SO FAR</div><div id="standingsRows" class="standings-rows"></div></div>
             <button id="spinButton" class="button button-primary stage-spin" type="button" hidden disabled>🍪 Spin the cookie!</button>
             <div id="wheelLabels" class="wheel-labels"></div>
@@ -98,14 +107,14 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
             <div id="recordArt" class="record-art" aria-hidden="true"><div class="record-circle"><img id="songCover" class="record-cover" alt="" hidden><div id="recordInner" class="record-inner">♫</div></div><span class="note note-one">♪</span><span class="note note-two">♫</span></div>
             <div class="song-title" id="songTitle">Your next track</div>
             <div class="song-creator" id="songCreator">by community member</div><span id="songGenre" class="genre-pill" hidden></span><span id="songSource" class="song-source"></span><blockquote id="songComment" class="song-comment" hidden></blockquote><div id="liveNote" class="live-note" hidden><div class="micro">HOST NOTES · ONLY HOSTS SEE THIS</div><p id="liveNoteText"></p></div>
-            <a id="songLink" class="song-link" target="_blank" rel="noopener noreferrer" hidden>↗ OPEN MUSIC TRACK</a><div id="hostPlayer" class="host-player" hidden><div class="micro">HOSTS ONLY · PLAY FOR THE ROOM</div><audio id="liveAudio" controls preload="metadata"></audio><span id="liveLength" class="note-meta"></span></div><div id="liveLyrics" class="lyrics" aria-label="Lyrics" tabindex="0" hidden></div>
+            <a id="songLink" class="song-link" target="_blank" rel="noopener noreferrer" hidden>↗ OPEN MUSIC TRACK</a><div id="hostPlayer" class="host-player" hidden><div class="micro">HOSTS ONLY · PLAY FOR THE ROOM</div><audio id="liveAudio" controls preload="metadata"></audio><iframe id="liveEmbed" class="song-embed" title="Song player" allow="autoplay; encrypted-media" hidden></iframe><span id="liveLength" class="note-meta"></span></div><div id="liveLyrics" class="lyrics" aria-label="Lyrics" tabindex="0" hidden></div>
             <div class="divider-line"></div>
             <div class="vote-intro"><div><div class="micro">YOUR TASTE MATTERS</div><h3>How good was that track?</h3></div><div id="ratingMood" class="mood">VERY TASTY</div></div>
             <div class="score-block"><div class="score-row"><label for="ratingSlider">DRAG TO RATE</label><div class="slider-value"><strong id="ratingDisplay">7.5</strong><span>/ 10</span></div></div>
               <input id="ratingSlider" type="range" min="0" max="10" step="0.5" value="7.5" aria-label="Song rating from 0 to 10 in half-point steps"><div class="scale"><span>0 · NOT MY JAM</span><span>5 · PRETTY GOOD</span><span>10 · MASTERPIECE</span></div></div>
             <div class="vote-form"><span id="voteAs" class="vote-as"></span><button id="submitVote" class="button button-primary" type="button">Drop my vote <span>↗</span></button></div>
             <div id="voteMessage" class="vote-message" aria-live="polite">One vote per Discord account per song. You can edit it until voting closes.</div>
-            <div class="live-stats"><div><span class="small-stat-label">VOTES IN THE OVEN</span><strong id="liveCount">0</strong></div><div><span class="small-stat-label">AVERAGE SO FAR</span><strong id="liveAverage">— <small>/10</small></strong></div><div class="oven-emoji" aria-hidden="true">♨</div></div>
+            <button id="stageClose" class="button button-danger stage-close" type="button" hidden>Close voting &amp; go to the next song ▸</button><div class="live-stats"><div><span class="small-stat-label">VOTES IN THE OVEN</span><strong id="liveCount">0</strong></div><div><span class="small-stat-label">AVERAGE SO FAR</span><strong id="liveAverage">— <small>/10</small></strong></div><div class="oven-emoji" aria-hidden="true">♨</div></div>
           </div>
           <div id="endPanel" class="end-panel" hidden><div class="winner-ornament">✦ 🍪 ✦</div><div class="micro">THE RESULTS ARE IN</div><h2>That's a <em>wrap!</em></h2><p>Every cookie has crumbled. Your community has spoken.</p><div id="champion" class="champion"></div><div class="ending-note">The final rankings are on the scoreboard. Thanks for listening!</div></div>
         </section>
@@ -157,7 +166,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
           </section>
         </div>
         <section class="card queued-card"><div class="queued-top"><div><div class="micro">IN THE JAR</div><h3>Songs for tonight</h3></div><div class="queued-actions"><span id="queueCount" class="queue-count">0 TRACKS</span><button id="exportSongs" class="button button-outline button-small" type="button">↓ Download all songs</button></div></div><p class="host-hint queue-help">Press <b>▶ Listen</b> to hear a song before the show and write notes for the other hosts. <b>×</b> removes a song that has not been played yet. <b>Download all songs</b> saves the list with links and notes as a spreadsheet, any time before or during the show.</p><div id="queueList" class="queue-list"></div></section>
-        <section id="prelistenCard" class="card prelisten-card" hidden><div class="queued-top"><div><div class="micro">HOSTS ONLY · PRE-LISTEN</div><h3 id="prelistenTitle"></h3><div id="prelistenMeta" class="queue-entry-creator"></div></div><button id="prelistenClose" class="button button-ghost button-small" type="button">Close</button></div><div class="prelisten-body"><div id="prelistenCover" class="prelisten-cover" hidden><img id="prelistenCoverImg" alt="Song cover"></div><div class="prelisten-main"><blockquote id="prelistenComment" class="song-comment" hidden></blockquote><audio id="prelistenAudio" controls preload="none" hidden></audio><div id="prelistenLyrics" class="lyrics" aria-label="Lyrics" tabindex="0" hidden></div><a id="prelistenLink" class="song-link" target="_blank" rel="noopener noreferrer">OPEN THE SONG ↗</a><p id="prelistenStatus" class="host-hint"></p><button id="playNowButton" class="button button-outline" type="button" hidden>⏭ Play this song now, without a spin</button><label class="field-label" for="noteText">HOST NOTES · SHARED WITH ALL HOSTS</label><textarea id="noteText" rows="4" maxlength="2000" placeholder="Vibe, standout moments, what to say when it plays…"></textarea><div class="note-row"><span id="noteMeta" class="note-meta"></span><button id="saveNote" class="button button-outline button-small" type="button">Save note</button></div></div></div></section>
+        <section id="prelistenCard" class="card prelisten-card" hidden><div class="queued-top"><div><div class="micro">HOSTS ONLY · PRE-LISTEN</div><h3 id="prelistenTitle"></h3><div id="prelistenMeta" class="queue-entry-creator"></div></div><button id="prelistenClose" class="button button-ghost button-small" type="button">Close</button></div><div class="prelisten-body"><div id="prelistenCover" class="prelisten-cover" hidden><img id="prelistenCoverImg" alt="Song cover"></div><div class="prelisten-main"><blockquote id="prelistenComment" class="song-comment" hidden></blockquote><audio id="prelistenAudio" controls preload="none" hidden></audio><iframe id="prelistenEmbed" class="song-embed" title="Song player" allow="autoplay; encrypted-media" hidden></iframe><div id="prelistenLyrics" class="lyrics" aria-label="Lyrics" tabindex="0" hidden></div><a id="prelistenLink" class="song-link" target="_blank" rel="noopener noreferrer">OPEN THE SONG ↗</a><p id="prelistenStatus" class="host-hint"></p><button id="playNowButton" class="button button-outline" type="button" hidden>⏭ Play this song now, without a spin</button><label class="field-label" for="noteText">HOST NOTES · SHARED WITH ALL HOSTS</label><textarea id="noteText" rows="4" maxlength="2000" placeholder="Vibe, standout moments, what to say when it plays…"></textarea><div class="note-row"><span id="noteMeta" class="note-meta"></span><button id="saveNote" class="button button-outline button-small" type="button">Save note</button></div></div></div></section>
         <section class="card host-card team-card"><div class="host-card-head"><span class="host-number">C</span><h3>Co-hosts</h3></div>
           <p class="host-hint">Co-hosts can do everything in this control room. The owners add or remove them here; it works at once, no site update needed.</p>
           <div id="teamList" class="team-list"></div>
@@ -168,6 +177,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
 
       <div id="hostPaneLive" class="host-pane" role="tabpanel" aria-labelledby="hostTabLive" hidden>
         <section class="card host-card host-live-card"><div class="host-card-head"><span class="host-number">▶</span><h3>Run the show</h3></div>
+          <button id="openStage" class="button button-presenter presenter-big" type="button">📺 Open presenter view<small>Share this window in Discord: wheel, song and chart, no notes or buttons</small></button>
           <ol class="host-steps"><li><b>Spin</b> the wheel. It picks a random song, and everyone sees the same spin.</li><li><b>Listen</b> together on Discord while people vote. Hosts get a player under the song title on the stage.</li><li><b>Close voting</b> to lock the score, then spin again.</li></ol>
           <p id="hostNext" class="host-next"></p>
           <p id="hostVoters" class="host-hint host-voters"></p>
@@ -179,9 +189,7 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
           <label class="field-label" for="bannerInput">MESSAGE TO EVERYONE</label>
           <div class="input-row"><input id="bannerInput" maxlength="140" placeholder="e.g. 10-minute break, back at 21:30"><button id="bannerShow" class="button button-outline" type="button">Show</button></div>
           <p class="host-hint">Appears at the top of every screen until you remove it.</p><button id="bannerClear" class="button button-ghost button-small" type="button" hidden>Remove the message</button>
-          <label class="field-label">SCREEN SHARE ON DISCORD</label>
-          <p class="host-hint">Opens a clean window for sharing: wheel, song, spinning cover, live score and chart. No notes, no voter names, no controls, but you still get the player there. In Discord, share that window.</p>
-          <button id="openStage" class="button button-outline" type="button">📺 Open screen-share view</button>
+
         </section>
       </div>
 
@@ -202,14 +210,14 @@ select{font:inherit;color:var(--cream);background:#211711;border:1px solid #7651
   </div>
   <div id="toastArea" class="toast-area" role="status" aria-live="polite"></div><div id="crumbLayer" class="crumb-layer" aria-hidden="true"></div>
 <script type="module">
-import { CookieWheel, createSpinPlan, spinAngle, WHEEL_THEMES, themeKey } from './cookie-wheel.mjs';
+import { CookieWheel, WheelSound, createSpinPlan, spinAngle, WHEEL_THEMES, themeKey } from './cookie-wheel.mjs';
 /* Cookie Sessions — one static page + Firebase managed sync; no custom server. */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithCustomToken, signOut } from 'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js';
-import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/13.0.0/firebase-functions.js';
+import { getAuth, onAuthStateChanged, signInWithCustomToken, signOut, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js';
+import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'https://www.gstatic.com/firebasejs/13.0.0/firebase-functions.js';
 import {
   getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
-  query, where, onSnapshot, serverTimestamp, runTransaction, writeBatch
+  query, where, onSnapshot, serverTimestamp, runTransaction, writeBatch, connectFirestoreEmulator
 } from 'https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js';
 
 // Firebase Hosting serves the project's web settings at this reserved address, so no project
@@ -228,8 +236,24 @@ const HOST_UIDS = [
 ];
 // Names shown in the co-host list for the owners above.
 const OWNER_NAMES = { '810808889116459019': 'Callandra', '1505891427920379934': 'yanti' };
-// ?view=stage is the screen-share window: no controls, notes, or voter names.
+// ?view=stage is the presenter window for Discord screen shares: no controls, notes, or voter names.
 const STAGE_VIEW = new URLSearchParams(location.search).get('view') === 'stage';
+// Local testing only (http://localhost:5000/?emulator): the page talks to the Firebase emulators on this
+// computer and offers test logins without Discord. Never active on the real site, and the emulators'
+// unsigned test tokens would be refused by the real Firebase anyway.
+const LOCAL_TEST = ['localhost','127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('emulator');
+const TEST_USERS = [
+  { uid: '810808889116459019', name: 'Callandra', note: 'owner' },
+  { uid: '100000000000000001', name: 'Anna', note: 'member' },
+  { uid: '100000000000000002', name: 'Ben', note: 'member' }
+];
+// An unsigned custom token: only the Auth emulator accepts it.
+function testToken(uid,name) {
+  const part=o=>btoa(JSON.stringify(o)).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+  const now=Math.floor(Date.now()/1000);
+  return `${part({alg:'none',typ:'JWT'})}.${part({aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',
+    iat:now,exp:now+3600,iss:'local-test',sub:'local-test',uid,claims:{member:true,discordName:name}})}.`;
+}
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -368,6 +392,7 @@ function render() {
   $('endPanel').hidden=night.phase!=='finished';
   $('stageHeading').textContent=night.phase==='voting'?'Now on the Turntable':night.phase==='finished'?"Tonight's Champion":'The Cookie Wheel';
   $('spinButton').hidden=!isHost();
+  $('stageClose').hidden=!(STAGE_VIEW && isHost() && night.phase==='voting');
   $('spinButton').disabled=!cookieWheel || !['ready','between'].includes(night.phase) || !queued().length;
   $('spinButton').textContent=queued().length===1?'▶ Play the last song':'🍪 Spin the cookie!';
   renderBoard(rows.board,now);
@@ -586,6 +611,22 @@ function activePlan() {
   if(spinSeen.id!==night.spinId)spinSeen={id:night.spinId,at:Date.now()};
   return {...night,spinStartedAt:Math.min(night.spinStartedAt,spinSeen.at)};
 }
+// The wheel's clack, for everyone watching; each viewer can mute it for themselves.
+const wheelSound=new WheelSound();
+try { wheelSound.muted=localStorage.getItem('cookie_wheel_muted')==='1'; } catch {}
+function renderSoundToggle() {
+  const button=$('soundToggle');
+  button.hidden=!wheelSound.available;
+  button.textContent=wheelSound.muted?'🔇 Wheel sound off':wheelSound.ready?'🔊 Wheel sound on':'🔈 Tap for wheel sound';
+}
+function unlockSound() { Promise.resolve(wheelSound.unlock()).then(renderSoundToggle,renderSoundToggle); }
+function toggleSound() {
+  if(wheelSound.muted || !wheelSound.ready){ wheelSound.muted=false; unlockSound(); }
+  else wheelSound.muted=true;
+  try { localStorage.setItem('cookie_wheel_muted',wheelSound.muted?'1':'0'); } catch {}
+  renderSoundToggle();
+}
+function openPresenter() { window.open(`${loginRedirectUri()}?view=stage${LOCAL_TEST?'&emulator':''}`,'cookie-stage','popup,width=1280,height=760'); }
 function syncCookieWheel() {
   cancelAnimationFrame(wheelAnimationFrame);clearTimeout(wheelTimer);
   if(!cookieWheel || !night || !['ready','between','spinning'].includes(night.phase))return;
@@ -597,9 +638,11 @@ function syncCookieWheel() {
     cancelAnimationFrame(wheelAnimationFrame);clearTimeout(wheelTimer);
     if(night.phase!=='spinning')return;
     const now=Date.now(), remaining=plan.spinStartedAt+plan.spinDurationMs-now;
-    cookieWheel.draw(plan.spinTracks,still?plan.spinFinalAngle:spinAngle(plan,now));
+    const angle=still?plan.spinFinalAngle:spinAngle(plan,now);
+    cookieWheel.draw(plan.spinTracks,angle);
+    if(!still)wheelSound.follow(night.spinId,angle,plan.spinTracks.length);
     $('spinCountdown').textContent=remaining>0?`🍪 ${Math.ceil(remaining/1000)}s`:'🍪 Selecting the next song…';
-    if(remaining<=0){finishCookieSpin();return;}
+    if(remaining<=0){wheelSound.land(night.spinId);finishCookieSpin();return;}
     if(!still)wheelAnimationFrame=requestAnimationFrame(draw);
     // Hidden tabs pause animation frames; a timer still finishes the countdown and the round.
     wheelTimer=setTimeout(draw,still?Math.min(remaining,1000):remaining);
@@ -866,6 +909,12 @@ function sourceBadge(url) {
   const s=songSource(url);
   return s?`<span class="src-badge src-${s.toLowerCase()}" title="${s} song">${SOURCE_ICONS[s]}${s==='MozartAI'?'MOZART AI':'SUNO'}</span>`:'';
 }
+const SUNO_EMBED=/^https:\/\/suno\.com\/embed\/[0-9a-f-]{36}$/i;
+// Show (or with no address, stop and hide) a song site's own embedded player.
+function setEmbed(frame,url) {
+  if(url && SUNO_EMBED.test(url)) { if(frame.getAttribute('src')!==url)frame.src=url; frame.hidden=false; }
+  else { frame.removeAttribute('src'); frame.hidden=true; }
+}
 const SONG_LINK=/^https:\/\/((www\.)?mozartai\.com\/(s|song)\/[A-Za-z0-9-]{6,64}|((www|app)\.)?suno\.(com|ai)\/(s|song)\/[A-Za-z0-9-]{4,64})\/?(\?.*)?$/;
 const songCache=new Map();
 function songInfo(url) {
@@ -882,14 +931,16 @@ function songInfo(url) {
 function showLiveMedia(t) {
   const art=$('recordArt'), img=$('songCover'), audio=$('liveAudio');
   art.classList.remove('has-cover'); img.hidden=true; img.removeAttribute('src');
-  audio.pause?.(); audio.removeAttribute('src'); $('hostPlayer').hidden=true; liveDuration=0;
-  renderLyrics($('liveLyrics'),'');
+  audio.pause?.(); audio.removeAttribute('src'); audio.hidden=false; $('hostPlayer').hidden=true; liveDuration=0;
+  setEmbed($('liveEmbed'),''); renderLyrics($('liveLyrics'),'');
   songInfo(t.url).then(info=>{
     if(!info || activeTrackId!==t.id)return;
     liveDuration=info.duration||0;
     renderLyrics($('liveLyrics'),info.lyrics||''); placeLyrics(); startLyrics();
-    if(isHost() && info.audio) {
-      audio.src=info.audio; $('hostPlayer').hidden=false;
+    if(isHost() && (info.audio || info.embed)) {
+      // Our own player when the site gives a playable file; otherwise the site's embedded player (Suno).
+      if(info.audio)audio.src=info.audio; else { audio.hidden=true; setEmbed($('liveEmbed'),info.embed); }
+      $('hostPlayer').hidden=false;
       $('liveLength').textContent=liveDuration?`Song length ${clock(liveDuration)}`:'';
     }
     if(!info.cover)return;
@@ -960,7 +1011,7 @@ async function saveCoHosts(ids,names) {
 }
 function applyHostRole() {
   const host=isHost();
-  $('hostToggle').hidden=!host;
+  $('hostToggle').hidden=!host; $('presenterButton').hidden=!host || STAGE_VIEW;
   if(host===hostRoleWas)return;
   hostRoleWas=host; hostVisible=host && !STAGE_VIEW; $('hostPanel').hidden=!hostVisible;
   if(hostVisible) refreshArchive().catch(e=>toast(e.message,true));
@@ -987,7 +1038,7 @@ function openPrelisten(id) {
 function renderPrelisten(fresh=false) {
   const t=prelistenId?allTracks().find(x=>x.id===prelistenId):null;
   $('prelistenCard').hidden=!t;
-  if(!t){ $('prelistenAudio').pause?.(); return; }
+  if(!t){ $('prelistenAudio').pause?.(); setEmbed($('prelistenEmbed'),''); return; }
   $('prelistenTitle').innerHTML=esc(t.title||'Untitled')+sourceBadge(t.url);
   $('prelistenMeta').textContent=[t.creator||'Host pick',t.genre,t.status==='queued'?'':t.status.toUpperCase()].filter(Boolean).join(' · ');
   $('prelistenComment').hidden=!t.comment; $('prelistenComment').textContent=t.comment?`“${t.comment}”`:'';
@@ -998,17 +1049,17 @@ function renderPrelisten(fresh=false) {
   $('playNowButton').hidden=!(t.status==='queued' && ['ready','between'].includes(night.phase));
   if(!fresh)return;
   const audio=$('prelistenAudio');
-  audio.pause?.(); audio.hidden=true; audio.removeAttribute('src'); $('prelistenCover').hidden=true; renderLyrics($('prelistenLyrics'),'');
+  audio.pause?.(); audio.hidden=true; audio.removeAttribute('src'); setEmbed($('prelistenEmbed'),''); $('prelistenCover').hidden=true; renderLyrics($('prelistenLyrics'),'');
   const known=SONG_LINK.test(t.url||'');
   $('prelistenStatus').textContent=known?'Fetching the song…':url?'Open the link to listen.':'This song has no link.';
   if(!known)return;
   songInfo(t.url).then(info=>{
     if(prelistenId!==t.id)return;
     if(!info){$('prelistenStatus').textContent='The song site did not answer. Open the link to listen.';return;}
-    if(info.audio){audio.src=info.audio;audio.hidden=false;}
+    if(info.audio){audio.src=info.audio;audio.hidden=false;} else setEmbed($('prelistenEmbed'),info.embed);
     if(info.cover){$('prelistenCoverImg').src=info.cover;$('prelistenCover').hidden=false;}
     renderLyrics($('prelistenLyrics'),info.lyrics||'');
-    $('prelistenStatus').textContent=info.audio?'':'No audio for this song here. Open the link to listen.';
+    $('prelistenStatus').textContent=info.audio||info.embed?'':'No audio for this song here. Open the link to listen.';
   });
 }
 async function saveNote() {
@@ -1093,6 +1144,18 @@ function attachListeners() {
     $('liveAudio').addEventListener(ev,['play','seeked'].includes(ev)?()=>{sharePlayback();follow();}:follow);
   }
   $('liveAudio').addEventListener('pause',()=>{sharePlayback();follow();});
+  // A song file the site refuses (or a format the browser cannot play) would leave a dead player that cannot
+  // even be unmuted: hide it and point the host to the song's own page instead.
+  $('liveAudio').addEventListener('error',()=>{
+    if(!$('liveAudio').getAttribute?.('src'))return;
+    $('hostPlayer').hidden=true;
+    toast('This song cannot be played here. Use "Open music track" and play it from the song site.',true);
+  });
+  $('prelistenAudio').addEventListener('error',()=>{
+    if(!$('prelistenAudio').getAttribute?.('src'))return;
+    $('prelistenAudio').hidden=true;
+    $('prelistenStatus').textContent='This song cannot be played here. Open the link to listen.';
+  });
   for(const id of ['liveLyrics','prelistenLyrics']) for(const ev of ['wheel','touchstart','pointerdown','keydown'])
     $(id).addEventListener(ev,()=>{ $(id).dataset.hold=String(Date.now()+2000); $(id).dataset.manual='1'; },{passive:true});
   for(const id of ['hostTabPrepare','hostTabLive','hostTabWrap']) $(id).addEventListener('click',e=>showHostTab(e.currentTarget.dataset.tab));
@@ -1113,7 +1176,12 @@ function attachListeners() {
     guarded(()=>mutate(s=>{s.banner=text;}),'Message shown to everyone.');
   });
   $('bannerClear').addEventListener('click',()=>{ $('bannerInput').value=''; guarded(()=>mutate(s=>{s.banner='';}),'Message removed.'); });
-  $('openStage').addEventListener('click',()=>window.open(`${loginRedirectUri()}?view=stage`,'cookie-stage','popup,width=1280,height=760'));
+  $('openStage').addEventListener('click',openPresenter);
+  $('presenterButton').addEventListener('click',openPresenter);
+  $('soundToggle').addEventListener('click',toggleSound);
+  // Browsers allow sound only after the viewer interacts with the page: the first click or key press unlocks it.
+  for(const ev of ['pointerdown','keydown']) document.addEventListener?.(ev,()=>{ if(!wheelSound.muted && !wheelSound.ready)unlockSound(); },{capture:true});
+  renderSoundToggle();
   $('teamForm').addEventListener('submit',async e=>{
     e.preventDefault();
     const id=$('teamId').value.trim(), name=$('teamName').value.trim().slice(0,32);
@@ -1170,10 +1238,12 @@ function attachListeners() {
     },track.community?`Song removed. ${track.creator||'The member'} can send a different one.`:'Song removed.');
   });
   $('spinButton').addEventListener('click',spin);
-  $('closeButton').addEventListener('click',()=>{
+  const confirmCloseVoting=()=>{
     if(!confirm('Close voting for this track? Ratings will be locked.'))return;
     guarded(closeVoting,'Voting closed. Rankings updated!');
-  });
+  };
+  $('closeButton').addEventListener('click',confirmCloseVoting);
+  $('stageClose').addEventListener('click',confirmCloseVoting);
   $('manualWinner').addEventListener('change',()=>{$('manualPickButton').disabled=night?.phase!=='spinning'||!$('manualWinner').value;});
   $('manualPickButton').addEventListener('click',()=>guarded(()=>setWinner($('manualWinner').value)));
   $('downloadButton').addEventListener('click',()=>{
@@ -1210,6 +1280,17 @@ async function start() {
   catch { showGate('Open this page from its Firebase site, for example https://cookie-sessions.web.app.',false,true); $('discordLogin').disabled=true; return; }
   try {
     const app=initializeApp(config);auth=getAuth(app);db=getFirestore(app);functions=getFunctions(app,LOGIN_REGION);
+    if(LOCAL_TEST) {
+      connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
+      connectFirestoreEmulator(db,'127.0.0.1',8080);
+      connectFunctionsEmulator(functions,'127.0.0.1',5001);
+      $('testLogins').innerHTML='<div class="micro">LOCAL TEST · NOT THE LIVE SITE</div>'+TEST_USERS.map(u=>`<button class="button button-outline" type="button" data-test-uid="${u.uid}">Test login: ${esc(u.name)} (${u.note})</button>`).join('');
+      $('testLogins').hidden=false;
+      $('testLogins').addEventListener('click',e=>{
+        const u=TEST_USERS.find(x=>x.uid===e.target.closest('[data-test-uid]')?.dataset.testUid);
+        if(u)signInWithCustomToken(auth,testToken(u.uid,u.name)).catch(err=>showGate(err.message,false,true));
+      });
+    }
     eventRef=doc(db,'events','main');votesRef=collection(db,'events','main','votes');submissionsRef=collection(db,'events','main','submissions');detailsRef=collection(db,'events','main','songDetails');notesRef=collection(db,'events','main','hostNotes');hostsRef=doc(db,'config','hosts');
     // Signing in or out changes what this page may read, so every listener restarts.
     onAuthStateChanged(auth,user=>onAuthChange(user).catch(e=>showGate(e.message||String(e),false,true)));

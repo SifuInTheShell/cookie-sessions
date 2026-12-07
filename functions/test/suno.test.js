@@ -9,6 +9,7 @@ const CLIP = {
   id: SONG, title: 'Shadowland', display_name: 'SomeArtist', handle: 'someartist', is_public: true,
   audio_url: 'https://studio-api.prod.suno.com/api/forbidden',
   video_url: `https://cdn1.suno.ai/${SONG}.mp4`,
+  media_urls: [{ url: `https://d2lwuy8qc234o3.cloudfront.net/1/clip/${SONG}.m4a`, content_type: 'm4a-opus', delivery: 'progressive', encoding: '1.0.0' }],
   image_url: 'https://cdn2.suno.ai/cover.jpeg', image_large_url: 'https://cdn2.suno.ai/cover-large.jpeg',
   metadata: { duration: 275.2, prompt: '[Verse]\nPlaceholder line one\nPlaceholder line two' }
 };
@@ -38,7 +39,8 @@ test('a public Suno song gives title, large cover, playable audio, length and ly
   const song = await sunoSong(`https://suno.com/song/${SONG}`, suno.fetchImpl);
   assert.deepEqual(song, {
     title: 'Shadowland', artist: 'SomeArtist', cover: 'https://cdn2.suno.ai/cover-large.jpeg',
-    audio: `https://cdn1.suno.ai/${SONG}.mp4`, duration: 275.2, lyrics: '[Verse]\nPlaceholder line one\nPlaceholder line two'
+    audio: '', duration: 275.2, lyrics: '[Verse]\nPlaceholder line one\nPlaceholder line two',
+    embed: `https://suno.com/embed/${SONG}`
   });
   assert.equal(suno.calls[0].url, `https://studio-api.prod.suno.com/api/clip/${SONG}`);
   // A short link goes through its redirect first.
@@ -46,6 +48,15 @@ test('a public Suno song gives title, large cover, playable audio, length and ly
   await sunoSong('https://suno.com/s/AbC123xyz', short.fetchImpl);
   assert.equal(short.calls[0].init.redirect, 'manual');
   assert.equal(short.calls[1].url, `https://studio-api.prod.suno.com/api/clip/${SONG}`);
+});
+
+test('Suno audio: only an open MP3 is used, never the blocked MP4 or the encrypted media files', async () => {
+  // As Suno serves it now: forbidden MP3, blocked MP4, encrypted m4a for its own player.
+  assert.equal((await sunoSong(`https://suno.com/song/${SONG}`, fakeSuno().fetchImpl)).audio, '', 'no player rather than a dead one');
+  const openMp3 = { ...CLIP, audio_url: `https://cdn1.suno.ai/${SONG}.mp3` };
+  assert.equal((await sunoSong(`https://suno.com/song/${SONG}`, fakeSuno({ body: openMp3 }).fetchImpl)).audio, `https://cdn1.suno.ai/${SONG}.mp3`, 'an open MP3 is used again if Suno allows it');
+  const foreign = { ...CLIP, audio_url: 'https://evil.test/x.mp3' };
+  assert.equal((await sunoSong(`https://suno.com/song/${SONG}`, fakeSuno({ body: foreign }).fetchImpl)).audio, '');
 });
 
 test('a single-line prompt is a style description, not lyrics; foreign asset links are dropped', async () => {

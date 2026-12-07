@@ -33,14 +33,17 @@ export async function sunoSong(url, fetchImpl = fetch) {
   const clip = await response.json();
   if (clip?.is_public === false) throw new HttpsError('not-found', 'Suno does not show this song. Only published songs work.');
   const asset = value => typeof value === 'string' && ASSETS.test(value) ? value : '';
-  // The plain MP3 is often blocked for other sites; the MP4 version carries the same sound and plays in an audio player.
+  // Suno now blocks its plain MP3 and MP4 for other sites, and the files in media_urls are encrypted for
+  // Suno's own player. Only an open MP3 is used; otherwise hosts play the song from Suno's page.
   const lyrics = typeof clip.metadata?.prompt === 'string' && clip.metadata.prompt.includes('\n') ? clip.metadata.prompt.slice(0, 8000) : '';
   return {
     title: String(clip.title || '').slice(0, 200),
     artist: String(clip.display_name || clip.handle || '').slice(0, 100),
     cover: asset(clip.image_large_url) || asset(clip.image_url),
-    audio: asset(clip.audio_url) || asset(clip.video_url),
+    audio: /\.mp3(\?|$)/i.test(clip.audio_url || '') ? asset(clip.audio_url) : '',
     duration: Number(clip.metadata?.duration) || 0,
-    lyrics
+    lyrics,
+    // Suno's own embeddable player: how a Suno song plays on another site now that its files are protected.
+    embed: `https://suno.com/embed/${songId}`
   };
 }
